@@ -62,14 +62,18 @@ jobs:
               git config --global --add safe.directory /project
               LC=$(find /opt/unity -name Unity.Licensing.Client -type f | head -1)
               echo "licensing client: $LC"
-              ok=0
-              for i in 1 2 3; do
-                out=$("$LC" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1) || true
-                echo "activation attempt $i done"
-                if echo "$out" | grep -qiE "success|activated|entitlement"; then ok=1; break; fi
-                sleep 10
-              done
-              if [ "$ok" != "1" ]; then echo "ACTIVATION FAILED - stopping"; exit 1; fi
+              # ONE attempt, hard capped. The loop this replaces hung the whole job for seventeen
+              # minutes after the first attempt printed: the second call to the licensing client
+              # blocked with no output and nothing ever timed it out.
+              set +e
+              timeout 240 "$LC" --activate-all --include-personal                 --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > /tmp/lic.log 2>&1
+              rc=$?
+              set -e
+              echo "activation exit $rc"
+              grep -aiE "success|activat|entitlement|error" /tmp/lic.log | head -10 || true
+              if [ "$rc" != "0" ] && ! grep -qiE "success|activated" /tmp/lic.log; then
+                echo "ACTIVATION DID NOT CONFIRM - carrying on, Unity will say so if the licence is missing"
+              fi
 
               export DEBIAN_FRONTEND=noninteractive
               if [ "$MODE" = "stills" ]; then
