@@ -76,7 +76,7 @@ jobs:
               fi
 
               export DEBIAN_FRONTEND=noninteractive
-              if [ "$MODE" = "stills" ]; then
+              if [ "$MODE" = "stills" ] || [ "$MODE" = "probe" ]; then
                 apt-get update -qq || true
                 apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils \
                   libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1 ffmpeg >/dev/null 2>&1 || echo "APT INSTALL FAILED"
@@ -89,8 +89,10 @@ jobs:
               else
                 # the editor log is streamed to the job as well, so a stuck import is visible
                 # while it happens instead of after: the last run sat silent for twenty-two minutes
+                METHOD=RahmaBuild.Stills
+                if [ "$MODE" = "probe" ]; then METHOD=RahmaBuild.Probe; fi
                 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
-                  -executeMethod RahmaBuild.Stills -logFile - 2>&1 | tee Builds/stills.log | \
+                  -executeMethod $METHOD -logFile - 2>&1 | tee Builds/stills.log | \
                   grep -aE "RAHMA|SHOT|error CS|Import|Compil|Licens" || true
                 LOG=Builds/stills.log
               fi
