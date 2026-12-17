@@ -82,9 +82,11 @@ jobs:
                   libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1 ffmpeg >/dev/null 2>&1 || echo "APT INSTALL FAILED"
               fi
               mkdir -p Builds Shots
-              if [ "$MODE" = "apk" ]; then
+              if [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
+                METHOD=RahmaBuild.BuildAndroid
+                if [ "$MODE" = "diag" ]; then METHOD=RahmaBuild.BuildDiagnostic; fi
                 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
-                  -executeMethod RahmaBuild.BuildAndroid -buildTarget Android -quit -logFile Builds/unity.log || echo "UNITY EXIT $?"
+                  -executeMethod $METHOD -buildTarget Android -quit -logFile Builds/unity.log || echo "UNITY EXIT $?"
                 LOG=Builds/unity.log
               else
                 # the editor log is streamed to the job as well, so a stuck import is visible
@@ -113,7 +115,7 @@ jobs:
           if-no-files-found: warn
 
       - name: publish the apk as a release asset on this repository
-        if: ${{ inputs.mode == 'apk' }}
+        if: ${{ inputs.mode == 'apk' || inputs.mode == 'diag' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
