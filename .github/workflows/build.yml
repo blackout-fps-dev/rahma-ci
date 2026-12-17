@@ -87,8 +87,11 @@ jobs:
                   -executeMethod RahmaBuild.BuildAndroid -buildTarget Android -quit -logFile Builds/unity.log || echo "UNITY EXIT $?"
                 LOG=Builds/unity.log
               else
+                # the editor log is streamed to the job as well, so a stuck import is visible
+                # while it happens instead of after: the last run sat silent for twenty-two minutes
                 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
-                  -executeMethod RahmaBuild.Stills -logFile Builds/stills.log || echo "UNITY EXIT $?"
+                  -executeMethod RahmaBuild.Stills -logFile - 2>&1 | tee Builds/stills.log | \
+                  grep -aE "RAHMA|SHOT|error CS|Import|Compil|Licens" || true
                 LOG=Builds/stills.log
               fi
               grep -aE "error CS|Scripts have compiler errors|RAHMA:|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
