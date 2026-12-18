@@ -93,6 +93,7 @@ jobs:
                 # while it happens instead of after: the last run sat silent for twenty-two minutes
                 METHOD=RahmaBuild.Stills
                 if [ "$MODE" = "probe" ]; then METHOD=RahmaBuild.Probe; fi
+                if [ "$MODE" = "seq" ]; then METHOD=RahmaBuild.Seq; fi
                 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
                   -executeMethod $METHOD -logFile - 2>&1 | tee Builds/stills.log | \
                   grep -aE "RAHMA|SHOT|error CS|Import|Compil|Licens" || true
