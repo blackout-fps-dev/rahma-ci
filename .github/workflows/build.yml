@@ -86,7 +86,7 @@ jobs:
                 # the boot path of the game, in play mode, with assertions. Play mode starts the
                 # audio system, and with no sound card in the container FMOD aborts the whole
                 # editor, so the mixer gets a null device to open instead of a missing one.
-                printf 'pcm.!default { type null }\nctl.!default { type null }\n' > /tmp/asound.conf
+                printf "pcm.!default { type null }\nctl.!default { type null }\n" > /tmp/asound.conf
                 export ALSA_CONFIG_PATH=/tmp/asound.conf
                 apt-get update -qq || true
                 apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa \
