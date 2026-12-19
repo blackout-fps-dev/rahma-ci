@@ -93,15 +93,20 @@ if [ "$TAPS" = "true" ]; then
     w=${size%x*}
     h=${size#*x}
   fi
-  cx=$((w / 2))
-  echo "screen ${w}x${h}, tapping at x=${cx}"
-  adb shell input tap "$cx" $((h * 3 / 4)) || true
-  sleep 3
+  # fraction of the framebuffer, default the "start" button of the RAHMA menu; override per run
+  TAP="${TAP_XY:-0.72,0.35}"
+  tx=$(awk -v a="$w" -v f="${TAP%,*}" 'BEGIN{printf "%d", a*f}')
+  ty=$(awk -v a="$h" -v f="${TAP#*,}" 'BEGIN{printf "%d", a*f}')
+  echo "framebuffer ${w}x${h}, tapping ${tx},${ty} (fraction ${TAP})"
+  adb shell input tap "$tx" "$ty" || true
+  sleep 15
+  adb exec-out screencap -p > out/02-after-start-tap.png
+  # a couple of ordinary in-game touches, to see whether a frame survives input
   adb shell input swipe $((w * 3 / 4)) $((h / 2)) $((w / 4)) $((h / 2)) 300 || true
-  sleep 3
-  adb shell input tap "$cx" $((h / 2)) || true
-  sleep 8
-  adb exec-out screencap -p > out/02-after-taps.png
+  sleep 4
+  adb shell input tap $((w / 2)) $((h * 3 / 4)) || true
+  sleep 6
+  adb exec-out screencap -p > out/03-after-taps.png
   adb logcat -d -v time > out/logcat-full.txt 2>&1 || true
   grep -aE 'AndroidRuntime|FATAL|SIGSEGV|signal 11|Unity|libc  |ANR in|Force finishing' \
     out/logcat-full.txt > out/logcat-interesting.txt || true
