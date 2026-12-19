@@ -112,6 +112,12 @@ if [ "$TAPS" = "true" ]; then
     out/logcat-full.txt > out/logcat-interesting.txt || true
 fi
 
+echo "--- anything the app wrote on the device ---"
+adb shell ls -l /sdcard/Download/ 2>/dev/null | tr -d '\r' | tee out/downloads-dir.txt || true
+for f in /sdcard/Download/rahma-diag.txt /sdcard/Download/*.txt; do
+  adb pull "$f" out/ 2>/dev/null && echo "pulled $f" || true
+done
+
 echo "--- verdict ---"
 pid=$(adb shell pidof "$pkg" | tr -d '\r' | awk '{print $1}')
 if [ -z "$pid" ]; then
@@ -131,6 +137,8 @@ frames=$(adb shell dumpsys gfxinfo "$pkg" 2>/dev/null | tr -d '\r' | grep -m1 -i
   echo "process alive after ${WAIT}s: $alive (pid=${pid:-none})"
   echo "fatal in logcat: $fatal"
   echo "frames: ${frames:-unknown}"
+  echo "last unity lines:"
+  grep -a 'Unity' out/logcat-full.txt | tail -8 | sed 's/^/  /' || true
 } | tee out/verdict.txt
 
 grep -aE 'ResumedActivity|mResumedActivity' out/activity.txt | head -3 || true
