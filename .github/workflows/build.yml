@@ -82,7 +82,13 @@ jobs:
                   libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1 ffmpeg >/dev/null 2>&1 || echo "APT INSTALL FAILED"
               fi
               mkdir -p Builds Shots
-              if [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
+              if [ "$MODE" = "smoke" ]; then
+                # the game's own boot path in play mode, with assertions. No -quit: the test method
+                # exits the editor itself, and the timeout is there so a hang cannot eat the job.
+                timeout 420 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
+                  -executeMethod RahmaBuild.SmokeTest -logFile Builds/smoke.log || echo "UNITY EXIT $?"
+                LOG=Builds/smoke.log
+              elif [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
                 METHOD=RahmaBuild.BuildAndroid
                 if [ "$MODE" = "diag" ]; then METHOD=RahmaBuild.BuildDiagnostic; fi
                 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
@@ -99,7 +105,7 @@ jobs:
                   grep -aE "RAHMA|SHOT|error CS|Import|Compil|Licens" || true
                 LOG=Builds/stills.log
               fi
-              grep -aE "error CS|Scripts have compiler errors|RAHMA:|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
+              grep -aE "error CS|Scripts have compiler errors|RAHMA:|SMOKE|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
               if grep -qaE "error CS|Scripts have compiler errors" "$LOG"; then echo "COMPILE FAILED"; exit 1; fi
               ls -la Builds Shots || true
             '
