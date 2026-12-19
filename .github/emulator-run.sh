@@ -17,6 +17,15 @@ echo "release: $(adb shell getprop ro.build.version.release | tr -d '\r')"
 echo "abi: $(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
 adb shell wm size | tr -d '\r' | tee out/wm-size.txt
 
+echo "--- silence system overlays ---"
+# the fullscreen education popup and the crash/ANR dialogs of other processes would sit on top of
+# the game and ruin the screenshot; our own crashes are caught from logcat and the process check.
+adb shell settings put secure immersive_mode_confirmations confirmed || true
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global window_animation_scale 0 || true
+adb shell settings put global transition_animation_scale 0 || true
+adb shell settings put global animator_duration_scale 0 || true
+
 echo "--- install ---"
 adb shell pm list packages -3 | tr -d '\r' | sort > /tmp/before.txt
 if ! adb install -r -g app.apk > out/install.txt 2>&1; then
@@ -58,6 +67,16 @@ sleep "$WAIT"
 
 echo "--- evidence ---"
 adb exec-out screencap -p > out/01-after-launch.png
+# the game runs in landscape, so the framebuffer size is not wm size; take it from the png itself
+shot_size=$(python3 -c "
+import struct
+d = open('out/01-after-launch.png','rb').read(33)
+print(struct.unpack('>I', d[16:20])[0], struct.unpack('>I', d[20:24])[0])
+" 2>/dev/null || echo "0 0")
+fw=${shot_size% *}
+fh=${shot_size#* }
+echo "framebuffer: ${fw}x${fh}" | tee out/framebuffer.txt
+echo "focused window: $(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus' | tr -d '\r')" | tee out/focus.txt
 adb shell dumpsys activity activities > out/activity.txt 2>&1 || true
 adb shell ps -A > out/ps.txt 2>&1 || true
 adb logcat -d -v time > out/logcat-full.txt 2>&1 || true
@@ -67,9 +86,13 @@ grep -aE 'AndroidRuntime|FATAL|SIGSEGV|signal 11|Unity|libc  |ANR in|Force finis
 
 if [ "$TAPS" = "true" ]; then
   echo "--- taps ---"
-  size=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)
-  w=${size%x*}
-  h=${size#*x}
+  w=${fw:-1080}
+  h=${fh:-2340}
+  if [ "$w" -lt "$h" ]; then
+    size=$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -1)
+    w=${size%x*}
+    h=${size#*x}
+  fi
   cx=$((w / 2))
   echo "screen ${w}x${h}, tapping at x=${cx}"
   adb shell input tap "$cx" $((h * 3 / 4)) || true
@@ -95,12 +118,14 @@ fatal=no
 if grep -aqE 'FATAL EXCEPTION|AndroidRuntime: FATAL|FATAL: main|SIGSEGV' out/logcat-full.txt; then
   fatal=yes
 fi
+frames=$(adb shell dumpsys gfxinfo "$pkg" 2>/dev/null | tr -d '\r' | grep -m1 -i 'Total frames rendered' || true)
 {
   echo "apk: ${APK_URL:-unknown}"
   echo "package: $pkg"
   echo "activity: $act"
   echo "process alive after ${WAIT}s: $alive (pid=${pid:-none})"
   echo "fatal in logcat: $fatal"
+  echo "frames: ${frames:-unknown}"
 } | tee out/verdict.txt
 
 grep -aE 'ResumedActivity|mResumedActivity' out/activity.txt | head -3 || true
