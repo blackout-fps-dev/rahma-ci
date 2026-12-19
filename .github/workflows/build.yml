@@ -83,7 +83,7 @@ jobs:
               fi
               mkdir -p Builds Shots
               if [ "$MODE" = "smoke" ]; then
-                # the game's own boot path in play mode, with assertions. No -quit: the test method
+                # the boot path of the game, in play mode, with assertions. No -quit: the test method
                 # exits the editor itself, and the timeout is there so a hang cannot eat the job.
                 timeout 420 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
                   -executeMethod RahmaBuild.SmokeTest -logFile Builds/smoke.log || echo "UNITY EXIT $?"
