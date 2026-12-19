@@ -83,10 +83,19 @@ jobs:
               fi
               mkdir -p Builds Shots
               if [ "$MODE" = "smoke" ]; then
-                # the boot path of the game, in play mode, with assertions. No -quit: the test method
-                # exits the editor itself, and the timeout is there so a hang cannot eat the job.
-                timeout 420 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
-                  -executeMethod RahmaBuild.SmokeTest -logFile Builds/smoke.log || echo "UNITY EXIT $?"
+                # the boot path of the game, in play mode, with assertions. Play mode starts the
+                # audio system, and with no sound card in the container FMOD aborts the whole
+                # editor, so the mixer gets a null device to open instead of a missing one.
+                printf 'pcm.!default { type null }\nctl.!default { type null }\n' > /tmp/asound.conf
+                export ALSA_CONFIG_PATH=/tmp/asound.conf
+                apt-get update -qq || true
+                apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa \
+                  libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1 >/dev/null 2>&1 || echo "APT INSTALL FAILED"
+                set +e
+                timeout 420 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
+                  -executeMethod RahmaBuild.SmokeTest -logFile Builds/smoke.log
+                echo "UNITY EXIT $?"
+                set -e
                 LOG=Builds/smoke.log
               elif [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
                 METHOD=RahmaBuild.BuildAndroid
@@ -107,6 +116,7 @@ jobs:
               fi
               grep -aE "error CS|Scripts have compiler errors|RAHMA:|SMOKE|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
               if grep -qaE "error CS|Scripts have compiler errors" "$LOG"; then echo "COMPILE FAILED"; exit 1; fi
+              if [ "$MODE" = "smoke" ] && ! grep -qa "SMOKE RESULT PASS" "$LOG"; then echo "SMOKE DID NOT PASS"; exit 1; fi
               ls -la Builds Shots || true
             '
 
