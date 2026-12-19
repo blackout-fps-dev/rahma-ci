@@ -48,14 +48,7 @@ jobs:
           echo "kernel: $(uname -r)   cpus: $(nproc)"
           df -h / | tail -1
           if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "no /dev/kvm on this runner"; fi
-          probe=$(python3 -c "
-import fcntl, os, sys
-try:
-    fd = os.open('/dev/kvm', os.O_RDWR)
-except OSError as e:
-    print('OPEN_FAILED ' + str(e)); sys.exit(0)
-print('KVM_API ' + str(fcntl.ioctl(fd, 0xAE00, 0)))
-" 2>&1)
+          probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1)
           echo "probe: $probe"
           if printf '%s' "$probe" | grep -q '^KVM_API'; then
             echo "usable=yes" >> "$GITHUB_OUTPUT"
