@@ -48,11 +48,28 @@ jobs:
           echo "kernel: $(uname -r)   cpus: $(nproc)"
           df -h / | tail -1
           if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "no /dev/kvm on this runner"; fi
-          probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1)
-          echo "probe: $probe"
+          probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1 || true)
+          echo "first probe: $probe"
+          if ! printf '%s' "$probe" | grep -q '^KVM_API'; then
+            if [ -e /dev/kvm ]; then
+              # the device is there but owned root:kvm; the runner user is not in that group.
+              # the hosted runner gives us passwordless sudo, so take the device and probe again.
+              echo "device present but not usable by $(id -un) (groups: $(id -nG)) - taking it with sudo"
+              sudo chmod 666 /dev/kvm && echo "chmod 666 /dev/kvm done"
+              sudo setfacl -m "u:$(id -u):rw" /dev/kvm 2>/dev/null || true
+              ls -l /dev/kvm
+              probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1 || true)
+              echo "second probe: $probe"
+            fi
+          fi
           if printf '%s' "$probe" | grep -q '^KVM_API'; then
             echo "usable=yes" >> "$GITHUB_OUTPUT"
             echo "KVM is usable here: $probe"
+            {
+              echo "### KVM is usable on this runner"
+              echo ""
+              echo "probe: \`$probe\`  (kernel $(uname -r), $(nproc) cpus)"
+            } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "usable=no" >> "$GITHUB_OUTPUT"
             {
