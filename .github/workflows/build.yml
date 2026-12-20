@@ -10,6 +10,10 @@ on:
         description: 'stills or apk'
         default: 'stills'
         type: string
+      branch:
+        description: 'game repository branch to build (main = the old game, clean = BF3Mini_Real)'
+        default: 'main'
+        type: string
 
 permissions:
   contents: write
@@ -30,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: blackout-fps-dev/rahma
-          ref: main
+          ref: ${{ inputs.branch || 'main' }}
           ssh-key: ${{ secrets.RAHMA_SSH_KEY }}
 
       - name: free disk space for the unity image
