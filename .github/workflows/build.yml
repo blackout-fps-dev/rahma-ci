@@ -109,6 +109,7 @@ jobs:
               elif [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
                 METHOD=$CLS.BuildAndroid
                 if [ "$MODE" = "diag" ]; then METHOD=$CLS.BuildDiagnostic; fi
+                if [ "$MODE" = "apkmap" ]; then METHOD=$CLS.BuildMetro; fi
                 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
                   -executeMethod $METHOD -buildTarget Android -quit -logFile Builds/unity.log || echo "UNITY EXIT $?"
                 LOG=Builds/unity.log
