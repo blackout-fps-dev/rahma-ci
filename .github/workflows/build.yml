@@ -106,7 +106,7 @@ jobs:
                 echo "UNITY EXIT $?"
                 set -e
                 LOG=Builds/smoke.log
-              elif [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
+              elif [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ] || [ "$MODE" = "apkmap" ]; then
                 METHOD=$CLS.BuildAndroid
                 if [ "$MODE" = "diag" ]; then METHOD=$CLS.BuildDiagnostic; fi
                 if [ "$MODE" = "apkmap" ]; then METHOD=$CLS.BuildMetro; fi
@@ -143,7 +143,7 @@ jobs:
           if-no-files-found: warn
 
       - name: publish the apk as a release asset on this repository
-        if: ${{ inputs.mode == 'apk' || inputs.mode == 'diag' }}
+        if: ${{ inputs.mode == 'apk' || inputs.mode == 'diag' || inputs.mode == 'apkmap' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
