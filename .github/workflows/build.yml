@@ -55,6 +55,14 @@ jobs:
           key: library-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
           restore-keys: library-
 
+      - name: restore the signing key from secrets
+        # The keystore and its password live only in repository secrets, never in the game repo.
+        run: |
+          mkdir -p BuildSupport
+          printf '%s' "${{ secrets.RAHMA_KEYSTORE_B64 }}" | base64 -d > BuildSupport/rahma.keystore
+          printf '%s' "${{ secrets.RAHMA_KEYSTORE_PASS }}" > BuildSupport/keystore.pass
+          ls -l BuildSupport
+
       - name: compile, then build or capture
         env:
           MODE: ${{ inputs.mode || 'stills' }}
