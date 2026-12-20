@@ -136,7 +136,7 @@ jobs:
               fi
               if [ "$MODE" = "tour" ]; then
                 if [ -f Shots/movie/f_0000.png ]; then
-                  ffmpeg -y -framerate 16 -i Shots/movie/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart Shots/tour.mp4 > /tmp/ff.log 2>&1 && echo "FFMPEG OK $(ls -l Shots/tour.mp4 | awk '{print $5}') bytes" || { echo "FFMPEG FAILED"; tail -5 /tmp/ff.log; }
+                  ffmpeg -y -framerate 16 -i Shots/movie/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart Shots/tour.mp4 > /tmp/ff.log 2>&1 && echo "FFMPEG OK $(stat -c%s Shots/tour.mp4) bytes" || { echo "FFMPEG FAILED"; tail -5 /tmp/ff.log; }
                   rm -rf Shots/movie
                 else echo "NO MOVIE FRAMES"; fi
               fi
