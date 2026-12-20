@@ -58,12 +58,17 @@ jobs:
       - name: compile, then build or capture
         env:
           MODE: ${{ inputs.mode || 'stills' }}
+          BRANCH: ${{ inputs.branch || 'main' }}
         run: |
           docker run --rm --user root -v "$PWD:/project" -w /project \
             -e UNITY_EMAIL -e UNITY_PASSWORD -e MODE \
-            -e LIBGL_ALWAYS_SOFTWARE=1 -e GALLIUM_DRIVER=llvmpipe "$IMAGE" bash -lc '
+            -e BRANCH -e LIBGL_ALWAYS_SOFTWARE=1 -e GALLIUM_DRIVER=llvmpipe "$IMAGE" bash -lc '
               set -o pipefail
               git config --global --add safe.directory /project
+              # main is the old game (RahmaBuild), clean is BF3Mini_Real (CleanBuild)
+              CLS=RahmaBuild
+              if [ "$BRANCH" = "clean" ]; then CLS=CleanBuild; fi
+              echo "building branch $BRANCH with $CLS"
               LC=$(find /opt/unity -name Unity.Licensing.Client -type f | head -1)
               echo "licensing client: $LC"
               # ONE attempt, hard capped. The loop this replaces hung the whole job for seventeen
@@ -97,22 +102,23 @@ jobs:
                   libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1 >/dev/null 2>&1 || echo "APT INSTALL FAILED"
                 set +e
                 timeout 420 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
-                  -executeMethod RahmaBuild.SmokeTest -logFile Builds/smoke.log
+                  -executeMethod $CLS.SmokeTest -logFile Builds/smoke.log
                 echo "UNITY EXIT $?"
                 set -e
                 LOG=Builds/smoke.log
               elif [ "$MODE" = "apk" ] || [ "$MODE" = "diag" ]; then
-                METHOD=RahmaBuild.BuildAndroid
-                if [ "$MODE" = "diag" ]; then METHOD=RahmaBuild.BuildDiagnostic; fi
+                METHOD=$CLS.BuildAndroid
+                if [ "$MODE" = "diag" ]; then METHOD=$CLS.BuildDiagnostic; fi
                 /opt/unity/Editor/Unity -batchmode -nographics -projectPath /project \
                   -executeMethod $METHOD -buildTarget Android -quit -logFile Builds/unity.log || echo "UNITY EXIT $?"
                 LOG=Builds/unity.log
               else
                 # the editor log is streamed to the job as well, so a stuck import is visible
                 # while it happens instead of after: the last run sat silent for twenty-two minutes
-                METHOD=RahmaBuild.Stills
-                if [ "$MODE" = "probe" ]; then METHOD=RahmaBuild.Probe; fi
-                if [ "$MODE" = "seq" ]; then METHOD=RahmaBuild.Seq; fi
+                METHOD=$CLS.Stills
+                if [ "$MODE" = "probe" ]; then METHOD=$CLS.Probe; fi
+                if [ "$MODE" = "seq" ]; then METHOD=$CLS.Seq; fi
+                if [ "$MODE" = "map" ]; then METHOD=$CLS.MetroStills; fi
                 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
                   -executeMethod $METHOD -logFile - 2>&1 | tee Builds/stills.log | \
                   grep -aE "RAHMA|SHOT|error CS|Import|Compil|Licens" || true
