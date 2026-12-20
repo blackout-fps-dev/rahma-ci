@@ -142,6 +142,8 @@ jobs:
               fi
               grep -aE "error CS|Scripts have compiler errors|RAHMA:|SMOKE|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
               if grep -qaE "error CS|Scripts have compiler errors" "$LOG"; then echo "COMPILE FAILED"; exit 1; fi
+              # A silent Unity license failure used to come back green with an empty artifact (run 285).
+              if ! grep -qa "RAHMA:" "$LOG"; then echo "NO RAHMA OUTPUT - Unity probably never ran"; grep -a "license" "$LOG" | tail -3; exit 1; fi
               if [ "$MODE" = "smoke" ] && ! grep -qa "SMOKE RESULT PASS" "$LOG"; then echo "SMOKE DID NOT PASS"; exit 1; fi
               ls -la Builds Shots || true
             '
