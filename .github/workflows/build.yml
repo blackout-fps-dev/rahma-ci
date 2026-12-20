@@ -93,7 +93,7 @@ jobs:
               fi
 
               export DEBIAN_FRONTEND=noninteractive
-              if [ "$MODE" = "stills" ] || [ "$MODE" = "probe" ]; then
+              if [ "$MODE" = "stills" ] || [ "$MODE" = "probe" ] || [ "$MODE" = "tour" ]; then
                 apt-get update -qq || true
                 apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libglu1-mesa mesa-utils \
                   libxi6 libxrender1 libxrandr2 libxcursor1 libxinerama1 ffmpeg >/dev/null 2>&1 || echo "APT INSTALL FAILED"
@@ -128,10 +128,17 @@ jobs:
                 if [ "$MODE" = "probe" ]; then METHOD=$CLS.Probe; fi
                 if [ "$MODE" = "seq" ]; then METHOD=$CLS.Seq; fi
                 if [ "$MODE" = "map" ]; then METHOD=$CLS.MetroStills; fi
+                if [ "$MODE" = "tour" ]; then METHOD=$CLS.MetroTour; fi
                 xvfb-run -a /opt/unity/Editor/Unity -batchmode -force-glcore -projectPath /project \
                   -executeMethod $METHOD -logFile - 2>&1 | tee Builds/stills.log | \
                   grep -aE "RAHMA|SHOT|error CS|Import|Compil|Licens" || true
                 LOG=Builds/stills.log
+              fi
+              if [ "$MODE" = "tour" ]; then
+                if [ -f Shots/movie/f_0000.png ]; then
+                  ffmpeg -y -framerate 16 -i Shots/movie/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart Shots/tour.mp4 > /tmp/ff.log 2>&1 && echo "FFMPEG OK $(ls -l Shots/tour.mp4 | awk '{print $5}') bytes" || { echo "FFMPEG FAILED"; tail -5 /tmp/ff.log; }
+                  rm -rf Shots/movie
+                else echo "NO MOVIE FRAMES"; fi
               fi
               grep -aE "error CS|Scripts have compiler errors|RAHMA:|SMOKE|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
               if grep -qaE "error CS|Scripts have compiler errors" "$LOG"; then echo "COMPILE FAILED"; exit 1; fi
