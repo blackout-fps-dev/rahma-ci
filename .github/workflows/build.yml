@@ -137,7 +137,6 @@ jobs:
               if [ "$MODE" = "tour" ]; then
                 if [ -f Shots/movie/f_0000.png ]; then
                   ffmpeg -y -framerate 16 -i Shots/movie/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart Shots/tour.mp4 > /tmp/ff.log 2>&1 && echo "FFMPEG OK $(stat -c%s Shots/tour.mp4) bytes" || { echo "FFMPEG FAILED"; tail -5 /tmp/ff.log; }
-                  rm -rf Shots/movie
                 else echo "NO MOVIE FRAMES"; fi
               fi
               grep -aE "error CS|Scripts have compiler errors|RAHMA:|SMOKE|BUILD RESULT|SHOT " "$LOG" | sort -u | head -60 || true
@@ -157,6 +156,8 @@ jobs:
             Builds/*.apk
             Builds/*.log
             Shots/*.png
+            Shots/*.mp4
+            Shots/movie/*.png
           if-no-files-found: warn
 
       - name: publish the apk as a release asset on this repository
