@@ -58,6 +58,15 @@ case "$act" in
 esac
 echo "activity: $act"
 
+# The game is locked to landscape. On a real phone it is held that way when it starts; the emulator
+# boots in portrait, and rotating the display in the middle of the activity being created made
+# Android destroy it before Unity had drawn anything (run 9: resume then destroy within 20 ms).
+# So put the display in landscape first, then launch.
+adb shell settings put system accelerometer_rotation 0 || true
+adb shell settings put system user_rotation 1 || true
+sleep 3
+echo "rotation now: $(adb shell settings get system user_rotation | tr -d '\r')"
+
 echo "--- launch ---"
 adb logcat -c || true
 adb shell am start -W -n "$act" > out/am-start.txt 2>&1 || true
