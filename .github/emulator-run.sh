@@ -112,6 +112,18 @@ if [ "$TAPS" = "true" ]; then
     out/logcat-full.txt > out/logcat-interesting.txt || true
 fi
 
+echo "--- pick up and put down, from the apk itself ---"
+# the holding hand is built on a key press and destroyed on release, so the only way to see it in a
+# frame from this apk is to press the keys here and take a picture after each one.
+for spec in "KEYCODE_1:04-hold-key" "KEYCODE_2:05-hold-paper" "KEYCODE_3:06-hold-torch" "KEYCODE_0:07-released"; do
+  key="${spec%%:*}"
+  name="${spec#*:}"
+  adb shell input keyevent "$key" || true
+  sleep 3
+  adb exec-out screencap -p > "out/${name}.png" || true
+  echo "took out/${name}.png after $key"
+done
+
 echo "--- anything the app wrote on the device ---"
 adb shell ls -l /sdcard/Download/ 2>/dev/null | tr -d '\r' | tee out/downloads-dir.txt || true
 for f in /sdcard/Download/rahma-diag.txt /sdcard/Download/*.txt; do
