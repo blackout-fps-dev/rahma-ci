@@ -53,7 +53,7 @@ jobs:
           force-avd-creation: true
           disable-animations: true
           emulator-options: >-
-            -no-window -no-snapshot -no-boot-anim -no-audio -memory 4096
+            -no-window -no-snapshot -writable-system -no-boot-anim -no-audio -memory 4096
             -gpu swiftshader_indirect -camera-back none -camera-front none
             -dns-server 8.8.8.8
           script: bash .github/noor-nav-run.sh
