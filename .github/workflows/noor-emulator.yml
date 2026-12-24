@@ -57,6 +57,9 @@ jobs:
             exit 1
           fi
 
+      - name: check out this repository (for the emulator script)
+        uses: actions/checkout@v4
+
       - name: fetch the apk
         run: |
           set -euo pipefail
