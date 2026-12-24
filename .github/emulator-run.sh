@@ -127,6 +127,10 @@ echo "--- pick up and put down, from the apk itself ---"
 for spec in "KEYCODE_1:04-hold-key" "KEYCODE_2:05-hold-paper" "KEYCODE_3:06-hold-torch" "KEYCODE_0:07-released"; do
   key="${spec%%:*}"
   name="${spec#*:}"
+  # the first key press of the run was swallowed once (the window was still taking focus), so each
+  # key is pressed twice; holding the same item again just re-holds it, so a repeat is harmless
+  adb shell input keyevent "$key" || true
+  sleep 1
   adb shell input keyevent "$key" || true
   sleep 3
   adb exec-out screencap -p > "out/${name}.png" || true
