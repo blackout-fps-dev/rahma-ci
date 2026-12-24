@@ -55,6 +55,7 @@ jobs:
           emulator-options: >-
             -no-window -no-snapshot -no-boot-anim -no-audio -memory 4096
             -gpu swiftshader_indirect -camera-back none -camera-front none
+            -dns-server 8.8.8.8
           script: bash .github/noor-nav-run.sh
       - name: keep evidence
         if: always()
