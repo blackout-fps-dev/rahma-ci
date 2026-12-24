@@ -18,7 +18,9 @@ echo "== host pin $HOST -> ${IP:-none}" | tee out/hosts.txt
 if [ -n "${IP:-}" ]; then
   adb root >/dev/null 2>&1 || true
   adb wait-for-device
-  adb shell "mount -o rw,remount / 2>/dev/null; echo '$IP $HOST' >> /etc/hosts" 2>&1 | tee -a out/hosts.txt
+  adb remount >/dev/null 2>&1 || true
+  adb shell "echo '$IP $HOST' >> /etc/hosts" 2>&1 | tee -a out/hosts.txt
+  adb shell "getprop ro.build.type" 2>&1 | tee -a out/hosts.txt
   adb shell "cat /etc/hosts | grep $HOST" 2>&1 | tee -a out/hosts.txt
 fi
 
