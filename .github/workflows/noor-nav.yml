@@ -1,0 +1,65 @@
+name: noor-nav
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'direct https URL of the APK to install'
+        required: true
+        type: string
+      api_level:
+        default: '34'
+        type: string
+      steps:
+        description: 'semicolon separated nav steps'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-nav
+  cancel-in-progress: true
+
+jobs:
+  nav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: kvm check
+        run: |
+          probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1 || true)
+          if ! printf '%s' "$probe" | grep -q '^KVM_API'; then
+            sudo chmod 666 /dev/kvm 2>/dev/null || true
+            probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1 || true)
+          fi
+          printf '%s' "$probe" | grep -q '^KVM_API' || { echo "no usable KVM: $probe"; exit 1; }
+      - uses: actions/checkout@v4
+      - name: fetch apk
+        run: |
+          mkdir -p out
+          curl -fL --retry 5 -o app.apk "${{ inputs.apk_url }}"
+          ls -l app.apk | tee out/apk-size.txt
+      - name: drive the app
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STEPS: ${{ inputs.steps }}
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          disable-animations: true
+          emulator-options: >-
+            -no-window -no-snapshot -no-boot-anim -no-audio
+            -gpu swiftshader_indirect -camera-back none -camera-front none
+          script: bash .github/noor-nav-run.sh
+      - name: keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-nav-${{ github.run_number }}
+          path: out/
+          if-no-files-found: warn
