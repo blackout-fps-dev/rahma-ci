@@ -1,0 +1,113 @@
+# NOOR emulator smoke test.
+#
+# Separate workflow file: it does not touch the game build lines and needs no app source.
+# It boots a headless Android emulator on a GitHub-hosted runner, downloads one APK by URL,
+# installs it, launches it, waits past the app's 8 second boot guard, and keeps the evidence
+# (screenshot, install log, logcat, process list) as artifacts.
+# Rendering here is software GL (swiftshader), so a slow first frame is expected.
+name: noor-emulator
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'direct https URL of the APK to install'
+        required: true
+        type: string
+      api_level:
+        description: 'emulator system image API level'
+        default: '34'
+        type: string
+      wait_seconds:
+        description: 'seconds the app is left running before evidence is collected'
+        default: '30'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-emulator
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: check that this runner can actually do KVM
+        id: kvm
+        run: |
+          echo "kernel: $(uname -r)   cpus: $(nproc)"
+          if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "no /dev/kvm on this runner"; fi
+          probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1 || true)
+          echo "first probe: $probe"
+          if ! printf '%s' "$probe" | grep -q '^KVM_API'; then
+            if [ -e /dev/kvm ]; then
+              sudo chmod 666 /dev/kvm && echo "chmod 666 /dev/kvm done"
+              probe=$(python3 -c "import fcntl,os; print('KVM_API', fcntl.ioctl(os.open('/dev/kvm', os.O_RDWR), 0xAE00, 0))" 2>&1 || true)
+              echo "second probe: $probe"
+            fi
+          fi
+          if printf '%s' "$probe" | grep -q '^KVM_API'; then
+            echo "usable=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "usable=no" >> "$GITHUB_OUTPUT"
+            echo "### No usable KVM on this runner - probe: \`$probe\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: fetch the apk
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          curl -fL --retry 5 --retry-delay 5 -o app.apk "${{ inputs.apk_url }}"
+          ls -l app.apk | tee out/apk-size.txt
+          sha256sum app.apk | tee out/apk-sha256.txt
+          unzip -t app.apk > out/unzip-test.txt 2>&1 && echo "zip ok" || echo "zip BAD"
+
+      - name: boot the emulator, install, launch, collect evidence
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          WAIT_SECONDS: ${{ inputs.wait_seconds }}
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          disable-animations: true
+          emulator-options: >-
+            -no-window -no-snapshot -no-boot-anim -no-audio
+            -gpu swiftshader_indirect -camera-back none -camera-front none
+          script: bash .github/noor-emulator-run.sh
+
+      - name: keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-emulator-${{ github.run_number }}
+          path: out/
+          if-no-files-found: warn
+
+      - name: verdict in the job summary
+        if: always()
+        run: |
+          {
+            echo "## NOOR emulator run ${{ github.run_number }}"
+            echo ""
+            echo "apk: ${{ inputs.apk_url }}"
+            echo ""
+            echo '```'
+            cat out/verdict.txt 2>/dev/null || echo "no verdict written"
+            echo '```'
+            echo ""
+            echo 'install log:'
+            echo '```'
+            tail -20 out/install.log 2>/dev/null || true
+            echo '```'
+            echo 'interesting logcat:'
+            echo '```'
+            tail -40 out/logcat-interesting.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
