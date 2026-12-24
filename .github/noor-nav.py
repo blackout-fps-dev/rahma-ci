@@ -53,6 +53,12 @@ def main():
             print(f'[shot] {arg}')
         elif kind == 'sleep':
             time.sleep(float(arg or 2))
+        elif kind == 'stopapp':
+            sh('adb shell am force-stop com.sosta.noor')
+            print('[stopapp]')
+        elif kind == 'startapp':
+            print(sh('adb shell am start -W -n com.sosta.noor/.MainActivity').strip())
+            time.sleep(6)
         elif kind == 'key':
             sh(f'adb shell input keyevent {arg}')
             print(f'[key] {arg}')
