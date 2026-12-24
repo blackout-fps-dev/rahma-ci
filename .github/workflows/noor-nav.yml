@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: noor-nav
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   nav:
