@@ -53,7 +53,7 @@ jobs:
           force-avd-creation: true
           disable-animations: true
           emulator-options: >-
-            -no-window -no-snapshot -no-boot-anim -no-audio -memory 3072
+            -no-window -no-snapshot -no-boot-anim -no-audio -memory 4096
             -gpu swiftshader_indirect -camera-back none -camera-front none
           script: bash .github/noor-nav-run.sh
       - name: keep evidence
