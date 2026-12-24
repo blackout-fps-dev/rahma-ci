@@ -11,6 +11,17 @@ adb shell settings put global hide_error_dialogs 1
 adb shell settings put global anr_show_background 0
 adb shell settings put global window_animation_scale 0.0 || true
 
+# الـ DNS في الإيموليتور مش بيحل مضيف التلاوة، فبنحطه في /etc/hosts من شبكة الـ runner
+HOST=podcasts.qurancentral.com
+IP=$(python3 -c "import socket;print(socket.gethostbyname('$HOST'))" 2>/dev/null || true)
+echo "== host pin $HOST -> ${IP:-none}" | tee out/hosts.txt
+if [ -n "${IP:-}" ]; then
+  adb root >/dev/null 2>&1 || true
+  adb wait-for-device
+  adb shell "mount -o rw,remount / 2>/dev/null; echo '$IP $HOST' >> /etc/hosts" 2>&1 | tee -a out/hosts.txt
+  adb shell "cat /etc/hosts | grep $HOST" 2>&1 | tee -a out/hosts.txt
+fi
+
 echo "== install"; adb install -r -d app.apk 2>&1 | tee out/install.log
 adb shell pm list packages | grep -c "$PKG" | tee -a out/install.log
 
