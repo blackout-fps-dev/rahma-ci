@@ -6,6 +6,9 @@ ACT=com.sosta.noor/.MainActivity
 
 echo "== device"; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk
 adb shell settings put secure accessibility_enabled 1
+# لا حوارات ANR/crash فوق التطبيق: بتمنع أي تفاعل وتلبس الصور.
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global anr_show_background 0
 adb shell settings put global window_animation_scale 0.0 || true
 
 echo "== install"; adb install -r -d app.apk 2>&1 | tee out/install.log
