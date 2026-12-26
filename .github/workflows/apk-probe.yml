@@ -96,6 +96,8 @@ jobs:
             adb shell pm list packages 2>/dev/null | grep -F "$PKG" > out/package.txt || true
             adb shell dumpsys package "$PKG" 2>/dev/null | grep -E "versionName|versionCode|firstInstallTime|lastUpdateTime|flags=" | head -12 > out/package-info.txt || true
             adb logcat -c
+            adb shell "screenrecord --time-limit 12 --bit-rate 2000000 /sdcard/probe.mp4 &" > out/screenrecord_start.txt 2>&1 || true
+            sleep 1
             adb shell am start -n "$PKG/$ACT" 2>&1 | tee out/start.txt
             sleep "$WAIT"
             adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe.log 2>&1 || true
@@ -112,6 +114,8 @@ jobs:
             adb shell kill -3 "$PID2" > out/thread_dump_trigger.txt 2>&1 || true
             sleep 3
             adb shell dumpsys activity top > out/activity_top.txt 2>&1 || true
+            adb pull /sdcard/probe.mp4 out/probe.mp4 > out/pull_video.txt 2>&1 || true
+            adb shell ls -l /sdcard/probe.mp4 > out/video_size.txt 2>&1 || true
             adb shell dumpsys activity processes 2>/dev/null | grep -A 6 "$PKG" > out/process_state.txt 2>&1 || true
             adb root > out/adb_root.txt 2>&1 || true
             sleep 4
