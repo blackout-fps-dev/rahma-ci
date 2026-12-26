@@ -115,6 +115,8 @@ jobs:
             adb shell cat /data/data/$PKG/files/last_crash.txt > out/last_crash.txt 2>&1 || true
             adb shell cat /data/data/$PKG/files/last_step.txt > out/last_step.txt 2>&1 || true
             adb shell find /data/data/$PKG -maxdepth 3 -type f 2>/dev/null | head -60 > out/app_data_tree.txt 2>&1 || true
+            adb shell cat /data/data/$PKG/shared_prefs/nejm.xml > out/nejm_prefs.xml 2>&1 || true
+            adb shell cat /data/data/$PKG/shared_prefs/*.xml > out/all_prefs.txt 2>&1 || true
             adb shell dumpsys dropbox --print > out/dropbox.txt 2>&1 || true
             adb shell dumpsys dropbox 2>/dev/null | grep -i -B 2 -A 12 messi > out/dropbox_messi.txt 2>&1 || true
             adb logcat -d > out/full-logcat.txt 2>&1 || true
