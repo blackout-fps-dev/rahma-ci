@@ -78,6 +78,7 @@ jobs:
           TAG: ${{ inputs.log_tag }}
           WAIT: ${{ inputs.wait_seconds }}
           TAP: ${{ inputs.tap_after }}
+          TEXT: ${{ inputs.type_text }}
         with:
           api-level: 35
           target: google_apis
@@ -106,7 +107,8 @@ jobs:
             adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | head -3 > out/resumed.txt 2>&1 || true
             adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -3 >> out/resumed.txt 2>&1 || true
             [ -n "$TAP" ] && adb shell input tap ${TAP%,*} ${TAP#*,} || true
-            [ -n "$TAP" ] && sleep 15 || true
+            [ -n "$TEXT" ] && sleep 2 && adb shell input text "$TEXT" || true
+            [ -n "$TAP" ] && sleep 4 || true
             adb exec-out screencap -p > out/after_tap.png || true
             adb shell pidof "$PKG" > out/pid_after_tap.txt 2>&1 || true
             adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe_after_tap.log 2>&1 || true
