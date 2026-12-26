@@ -104,10 +104,15 @@ jobs:
             adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | head -3 > out/resumed.txt 2>&1 || true
             adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -3 >> out/resumed.txt 2>&1 || true
             [ -n "$TAP" ] && adb shell input tap ${TAP%,*} ${TAP#*,} || true
-            sleep 6
+            sleep 15
             adb exec-out screencap -p > out/after_tap.png || true
             adb shell pidof "$PKG" > out/pid_after_tap.txt 2>&1 || true
             adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe_after_tap.log 2>&1 || true
+            PID2=$(adb shell pidof "$PKG" | tr -d "\r")
+            adb shell kill -3 "$PID2" > out/thread_dump_trigger.txt 2>&1 || true
+            sleep 3
+            adb shell dumpsys activity top > out/activity_top.txt 2>&1 || true
+            adb shell dumpsys activity processes 2>/dev/null | grep -A 6 "$PKG" > out/process_state.txt 2>&1 || true
             adb root > out/adb_root.txt 2>&1 || true
             sleep 4
             adb wait-for-device || true
@@ -120,6 +125,9 @@ jobs:
             adb shell dumpsys dropbox --print > out/dropbox.txt 2>&1 || true
             adb shell dumpsys dropbox 2>/dev/null | grep -i -B 2 -A 12 messi > out/dropbox_messi.txt 2>&1 || true
             adb logcat -d > out/full-logcat.txt 2>&1 || true
+            PID3=$(adb shell pidof "$PKG" | tr -d "\r")
+            [ -n "$PID3" ] && adb logcat -d --pid "$PID3" > out/pid-logcat.txt 2>&1 || true
+            grep -nE "StrictMode|mei|messi" out/pid-logcat.txt > out/strictmode-mei.txt 2>&1 || true
             grep -n -A 40 "FATAL EXCEPTION" out/full-logcat.txt > out/fatal.txt 2>&1 || true
             grep -nE "Fatal signal|beginning of crash|ANR in|Force finishing" out/full-logcat.txt > out/native.txt 2>&1 || true
             echo "done" > out/verdict.txt
