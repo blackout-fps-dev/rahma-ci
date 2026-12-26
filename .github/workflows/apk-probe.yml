@@ -33,6 +33,10 @@ on:
         description: 'x,y to tap after the first screenshot (empty = no tap)'
         default: ''
         type: string
+      type_text:
+        description: 'text to type after the tap (empty = nothing)'
+        default: ''
+        type: string
 
 permissions:
   contents: write
