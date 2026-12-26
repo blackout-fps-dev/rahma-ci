@@ -71,19 +71,19 @@ jobs:
           script: |
             set +e
             adb install -r app.apk 2>&1 | tee out/install.txt
-            adb shell pm list packages 2>/dev/null | grep -F "$PKG" > out/package.txt
-            adb shell dumpsys package "$PKG" 2>/dev/null | grep -E "versionName|versionCode|firstInstallTime|lastUpdateTime|flags=" | head -12 > out/package-info.txt
+            adb shell pm list packages 2>/dev/null | grep -F "$PKG" > out/package.txt || true
+            adb shell dumpsys package "$PKG" 2>/dev/null | grep -E "versionName|versionCode|firstInstallTime|lastUpdateTime|flags=" | head -12 > out/package-info.txt || true
             adb logcat -c
             adb shell am start -n "$PKG/$ACT" 2>&1 | tee out/start.txt
             sleep "$WAIT"
             adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe.log 2>&1
             adb exec-out screencap -p > out/probe.png
-            adb shell run-as "$PKG" cat files/last_crash.txt > out/last_crash.txt 2>&1
-            adb shell pidof "$PKG" > out/pid.txt 2>&1
-            adb logcat -d > out/full-logcat.txt 2>&1
-            grep -n -A 40 "FATAL EXCEPTION" out/full-logcat.txt > out/fatal.txt 2>&1
-            adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | head -3 > out/resumed.txt 2>&1
-            adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -3 >> out/resumed.txt 2>&1
+            adb shell run-as "$PKG" cat files/last_crash.txt > out/last_crash.txt 2>&1 || true
+            adb shell pidof "$PKG" > out/pid.txt 2>&1 || true
+            adb logcat -d > out/full-logcat.txt 2>&1 || true
+            grep -n -A 40 "FATAL EXCEPTION" out/full-logcat.txt > out/fatal.txt 2>&1 || true
+            adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | head -3 > out/resumed.txt 2>&1 || true
+            adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -3 >> out/resumed.txt 2>&1 || true
             echo "done" > out/verdict.txt
       - name: keep evidence
         if: always()
