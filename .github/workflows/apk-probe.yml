@@ -37,6 +37,10 @@ on:
         description: 'text to type after the tap (empty = nothing)'
         default: ''
         type: string
+      steps:
+        description: 'semicolon separated steps: tap:x,y text:word key:N sleep:N shot:name'
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -83,6 +87,7 @@ jobs:
           WAIT: ${{ inputs.wait_seconds }}
           TAP: ${{ inputs.tap_after }}
           TEXT: ${{ inputs.type_text }}
+          STEPS: ${{ inputs.steps }}
         with:
           api-level: 35
           target: google_apis
@@ -113,6 +118,7 @@ jobs:
             [ -n "$TAP" ] && adb shell input tap ${TAP%,*} ${TAP#*,} || true
             [ -n "$TEXT" ] && sleep 2 && adb shell input text "$TEXT" || true
             [ -n "$TAP" ] && sleep 4 || true
+            for st in $(echo "$STEPS" | tr ';' ' '); do case "$st" in tap:*) adb shell input tap $(echo ${st#tap:} | tr ',' ' ') || true ;; text:*) adb shell input text "${st#text:}" || true ;; key:*) adb shell input keyevent ${st#key:} || true ;; sleep:*) sleep ${st#sleep:} ;; shot:*) adb exec-out screencap -p > out/${st#shot:}.png || true ;; esac; done
             adb exec-out screencap -p > out/after_tap.png || true
             adb shell pidof "$PKG" > out/pid_after_tap.txt 2>&1 || true
             adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe_after_tap.log 2>&1 || true
