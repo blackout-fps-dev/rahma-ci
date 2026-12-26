@@ -4,8 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       apk_url:
-        description: 'direct https URL of the APK to install'
-        required: true
+        description: 'direct https URL of the APK (ignored when asset_id is set)'
+        required: false
+        default: ''
+        type: string
+      asset_id:
+        description: 'release asset id to download with the repo token (works for drafts)'
+        required: false
+        default: ''
         type: string
       package:
         description: 'applicationId'
@@ -23,9 +29,13 @@ on:
         description: 'seconds to wait after launch'
         default: '20'
         type: string
+      tap_after:
+        description: 'x,y to tap after the first screenshot (empty = no tap)'
+        default: ''
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: apk-probe
@@ -45,9 +55,19 @@ jobs:
           fi
           printf '%s' "$probe" | grep -q '^KVM_API' || { echo "no usable KVM: $probe"; exit 1; }
       - name: fetch apk
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET: ${{ inputs.asset_id }}
+          URL: ${{ inputs.apk_url }}
+          REPO: ${{ github.repository }}
         run: |
           mkdir -p out
-          curl -fL --retry 5 -o app.apk "${{ inputs.apk_url }}"
+          if [ -n "$ASSET" ]; then
+            curl -fL --retry 5 -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" \
+              -o app.apk "https://api.github.com/repos/$REPO/releases/assets/$ASSET"
+          else
+            curl -fL --retry 5 -o app.apk "$URL"
+          fi
           ls -l app.apk | tee out/apk-size.txt
           sha256sum app.apk | tee out/apk-sha.txt
       - name: probe the app
@@ -57,6 +77,7 @@ jobs:
           ACT: ${{ inputs.activity }}
           TAG: ${{ inputs.log_tag }}
           WAIT: ${{ inputs.wait_seconds }}
+          TAP: ${{ inputs.tap_after }}
         with:
           api-level: 35
           target: google_apis
@@ -76,14 +97,28 @@ jobs:
             adb logcat -c
             adb shell am start -n "$PKG/$ACT" 2>&1 | tee out/start.txt
             sleep "$WAIT"
-            adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe.log 2>&1
+            adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe.log 2>&1 || true
             adb exec-out screencap -p > out/probe.png
-            adb shell run-as "$PKG" cat files/last_crash.txt > out/last_crash.txt 2>&1 || true
             adb shell pidof "$PKG" > out/pid.txt 2>&1 || true
-            adb logcat -d > out/full-logcat.txt 2>&1 || true
-            grep -n -A 40 "FATAL EXCEPTION" out/full-logcat.txt > out/fatal.txt 2>&1 || true
             adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | head -3 > out/resumed.txt 2>&1 || true
             adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" | head -3 >> out/resumed.txt 2>&1 || true
+            if [ -n "$TAP" ]; then
+              adb shell input tap ${TAP%,*} ${TAP#*,} || true
+              sleep 6
+              adb exec-out screencap -p > out/after_tap.png || true
+              adb shell pidof "$PKG" > out/pid_after_tap.txt 2>&1 || true
+              adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe_after_tap.log 2>&1 || true
+            fi
+            adb root > out/adb_root.txt 2>&1 || true
+            sleep 4
+            adb wait-for-device || true
+            adb shell ls -l /data/data/$PKG/files/ > out/app_files.txt 2>&1 || true
+            adb shell cat /data/data/$PKG/files/last_crash.txt > out/last_crash.txt 2>&1 || true
+            adb shell dumpsys dropbox --print > out/dropbox.txt 2>&1 || true
+            adb shell dumpsys dropbox 2>/dev/null | grep -i -B 2 -A 12 messi > out/dropbox_messi.txt 2>&1 || true
+            adb logcat -d > out/full-logcat.txt 2>&1 || true
+            grep -n -A 40 "FATAL EXCEPTION" out/full-logcat.txt > out/fatal.txt 2>&1 || true
+            grep -nE "Fatal signal|beginning of crash|ANR in|Force finishing" out/full-logcat.txt > out/native.txt 2>&1 || true
             echo "done" > out/verdict.txt
       - name: keep evidence
         if: always()
