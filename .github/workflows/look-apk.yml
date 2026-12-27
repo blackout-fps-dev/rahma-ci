@@ -50,21 +50,28 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
+            set +e
+            adb devices
             APK=$(find dl -name "*.apk" | head -1); echo "apk=$APK"
-            adb shell wm size 1280x720
-            adb shell wm density 240
-            adb shell settings put system accelerometer_rotation 0
-            adb shell settings put system user_rotation 1
-            adb install -r "$APK"
-            adb shell monkey -p com.sostawy.looksandbox -c android.intent.category.LAUNCHER 1
-            sleep 45
+            adb wait-for-device
+            for i in $(seq 1 40); do b=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'); [ "$b" = "1" ] && break; sleep 2; done
+            echo "boot=$b"
+            adb shell wm size 1280x720 || echo "wm size failed, keeping default"
+            adb shell wm density 240 || true
+            adb shell settings put system accelerometer_rotation 0 || true
+            adb shell settings put system user_rotation 1 || true
+            adb install -r "$APK" || adb install -r -d "$APK"
+            adb shell pm list packages | grep -a look || true
+            adb shell monkey -p com.sostawy.looksandbox -c android.intent.category.LAUNCHER 1 || adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.sostawy.looksandbox
+            sleep 60
             mkdir -p out
             adb shell screencap -p /sdcard/before.png && adb pull /sdcard/before.png out/before.png
-            adb shell input tap 640 360
-            sleep 6
+            adb shell input tap 640 360 || true
+            sleep 8
             adb shell screencap -p /sdcard/after.png && adb pull /sdcard/after.png out/after.png
             adb logcat -d | grep -a LOOKDEV > out/logcat.txt || true
-            cat out/logcat.txt | tail -20
+            adb logcat -d | tail -200 > out/logcat-tail.txt || true
+            tail -20 out/logcat.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
