@@ -50,9 +50,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            adb install -r dl/proj/Build/look.apk
+            APK=$(find dl -name "*.apk" | head -1); echo "apk=$APK"; adb install -r "$APK"
             adb shell am start -n com.sostawy.looksandbox/com.unity3d.player.UnityPlayerActivity
-            sleep 25
+            sleep 30
             mkdir -p out
             adb shell screencap -p /sdcard/before.png && adb pull /sdcard/before.png out/before.png
             adb shell input tap 640 360

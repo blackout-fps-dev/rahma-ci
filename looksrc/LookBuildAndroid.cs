@@ -14,7 +14,7 @@ public static class LookBuildAndroid
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.X86_64;
-        PlayerSettings.SetGraphicsAPIs(UnityEditor.Build.NamedBuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
         Directory.CreateDirectory("/ci/proj/Build");
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
