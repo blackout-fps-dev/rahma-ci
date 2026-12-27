@@ -1,0 +1,46 @@
+name: look
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: unityci editor image
+        default: 'unityci/editor:ubuntu-6000.3.30f1-base-4'
+        type: string
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup || true
+          sudo apt-get clean || true
+          df -h /
+      - name: pull unity editor image
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: docker pull "$IMAGE"
+      - name: run look pipeline
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          IMAGE: ${{ inputs.image }}
+        run: |
+          mkdir -p out
+          docker run --rm --user root -v "$PWD:/ci" -w /ci \
+            -e UNITY_EMAIL -e UNITY_PASSWORD \
+            -e LIBGL_ALWAYS_SOFTWARE=1 -e GALLIUM_DRIVER=llvmpipe -e MESA_GL_VERSION_OVERRIDE=4.5 \
+            "$IMAGE" bash -lc 'bash /ci/.github/look-probe.sh' 2>&1 | tee out/container.log
+          echo "container exit=${PIPESTATUS[0]}"
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-out
+          path: out
+          if-no-files-found: warn
