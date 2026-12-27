@@ -84,17 +84,44 @@ public static class LookSetup
             var soSh = new SerializedObject(renderer);
             var sh = soSh.FindProperty("shaders");
             Debug.Log("LOOKDEV menu asset " + path + " shaders=" + (sh != null && sh.objectReferenceValue != null ? "ok" : "NULL"));
-            GraphicsSettings.defaultRenderPipeline = urp;
-            for (int i = 0; i < QualitySettings.count; i++)
-            {
-                QualitySettings.SetQualityLevel(i, false);
-                QualitySettings.renderPipeline = urp;
-            }
-            AssetDatabase.SaveAssets();
+            PersistPipeline(urp);
             Debug.Log("LOOKDEV pipeline assigned " + path);
             return;
         }
         Debug.LogError("LOOKDEV no usable URP asset was created");
+    }
+
+    // Writing GraphicsSettings.defaultRenderPipeline from script is not saved to
+    // ProjectSettings unless the asset is edited directly.
+    public static void PersistPipeline(UniversalRenderPipelineAsset asset)
+    {
+        var gsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
+        if (gsAssets != null && gsAssets.Length > 0)
+        {
+            var so = new SerializedObject(gsAssets[0]);
+            var p = so.FindProperty("m_CustomRenderPipeline");
+            if (p != null) { p.objectReferenceValue = asset; so.ApplyModifiedPropertiesWithoutUndo(); }
+            Debug.Log("LOOKDEV graphics settings persisted: " + (p != null));
+        }
+        var qsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset");
+        if (qsAssets != null && qsAssets.Length > 0)
+        {
+            var so = new SerializedObject(qsAssets[0]);
+            var list = so.FindProperty("m_QualitySettings");
+            if (list != null)
+            {
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    var el = list.GetArrayElementAtIndex(i);
+                    var rp = el.FindPropertyRelative("customRenderPipeline");
+                    if (rp != null) rp.objectReferenceValue = asset;
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log("LOOKDEV quality levels updated: " + list.arraySize);
+            }
+        }
+        GraphicsSettings.defaultRenderPipeline = asset;
+        AssetDatabase.SaveAssets();
     }
 
     // Adds a renderer feature and returns a SerializedObject on it (null on failure).
