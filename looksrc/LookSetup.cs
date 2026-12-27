@@ -62,6 +62,8 @@ public static class LookSetup
     }
 
     // Adds a renderer feature and returns a SerializedObject on it (null on failure).
+    public static ScriptableRendererFeature lastFeature;
+
     public static SerializedObject AddFeature(System.Type type)
     {
         var feature = ScriptableObject.CreateInstance(type) as ScriptableRendererFeature;
@@ -82,6 +84,7 @@ public static class LookSetup
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(renderer);
         AssetDatabase.SaveAssets();
+        lastFeature = feature;
         Debug.Log("LOOKDEV added feature " + type.Name);
         return new SerializedObject(feature);
     }
@@ -228,6 +231,9 @@ public static class LookSetup
         }
         else Debug.Log("LOOKDEV SSAO type not found");
 
+        var capGo = new GameObject("Capture");
+        var cap = capGo.AddComponent<LookCapture>();
+        cap.ssao = lastFeature;
         EditorSceneManager.SaveScene(scene, Dir + "/Look.unity");
         AssetDatabase.SaveAssets();
         Debug.Log("LOOKDEV scene built, objects=" + Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length);

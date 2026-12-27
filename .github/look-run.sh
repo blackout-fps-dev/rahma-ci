@@ -16,9 +16,9 @@ echo "== add urp (package only, no urp code in project yet)"
 "$UNITY" -batchmode -nographics -quit -projectPath /ci/proj -executeMethod AddUrp.Run -logFile /ci/out/addurp.log; echo "addurp exit=$?"
 grep -aE 'ADDURP|error CS' /ci/out/addurp.log | head -6
 grep -a 'render-pipelines' /ci/proj/Packages/manifest.json || echo "URP NOT IN MANIFEST"
-mkdir -p /ci/proj/Assets/Look && cp /ci/looksrc/LookAssets.cs /ci/looksrc/LookSetup.cs /ci/looksrc/LookRender.cs /ci/proj/Assets/Look/
+mkdir -p /ci/proj/Assets/Look && cp /ci/looksrc/LookAssets.cs /ci/looksrc/LookSetup.cs /ci/looksrc/LookRender.cs /ci/looksrc/LookCapture.cs /ci/proj/Assets/Look/
 echo "== look setup + render"
-xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY" -batchmode -force-glcore -projectPath /ci/proj \
+timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" "$UNITY" -batchmode -force-glcore -projectPath /ci/proj \
   -executeMethod LookRender.Run -logFile /ci/out/render.log; echo "render exit=$?"
 grep -aE 'LOOKDEV|error CS|Exception|Fatal|Aborting' /ci/out/render.log | head -40
 ls -l /ci/out/shots 2>&1
