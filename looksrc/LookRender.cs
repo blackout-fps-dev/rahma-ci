@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Profiling;
+using Unity.Profiling;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
