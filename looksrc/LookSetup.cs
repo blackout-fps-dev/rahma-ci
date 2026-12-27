@@ -39,6 +39,26 @@ public static class LookSetup
             if (renderer == null) Debug.Log("LOOKDEV no UniversalRendererData on existing asset");
             return;
         }
+        renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+        AssetDatabase.CreateAsset(renderer, Dir + "/Renderer.asset");
+        // The editor's own "Create > URP Asset" fills every null shader slot from the
+        // package; without that the renderer cannot blit and the frame is magenta.
+        UnityEngine.Rendering.ResourceReloader.TryReloadAllNullIn(renderer, "Packages/com.unity.render-pipelines.universal");
+        var ppd = FindAsset<PostProcessData>("PostProcessData", new[] { "Packages/com.unity.render-pipelines.universal" });
+        var soP = new SerializedObject(renderer);
+        var pP = soP.FindProperty("postProcessData");
+        if (pP != null && ppd != null) { pP.objectReferenceValue = ppd; soP.ApplyModifiedPropertiesWithoutUndo(); }
+        var soSh = new SerializedObject(renderer);
+        var shProp = soSh.FindProperty("shaders");
+        Debug.Log("LOOKDEV renderer shaders=" + (shProp != null && shProp.objectReferenceValue != null ? "ok" : "NULL") + " postProcessData=" + (ppd ? "ok" : "NULL"));
+        urp = UniversalRenderPipelineAsset.Create(renderer);
+        urp.name = "URP-Look";
+        AssetDatabase.CreateAsset(urp, Dir + "/URP-Look.asset");
+        GraphicsSettings.defaultRenderPipeline = urp;
+            QualitySettings.renderPipeline = urp;
+            if (renderer == null) Debug.Log("LOOKDEV no UniversalRendererData on existing asset");
+            return;
+        }
         // Let URP build its own renderer data: it fills in the shader resources the
         // final blit needs. A hand-made UniversalRendererData leaves those null and the
         // frame comes out as the magenta error image.

@@ -81,6 +81,10 @@ public class LookCapture : MonoBehaviour
         tex.Apply();
         RenderTexture.active = null;
         var bytes = tex.EncodeToPNG();
+        long sum = 0; var px = tex.GetPixels32();
+        for (int i = 0; i < px.Length; i += 97) sum += px[i].r + px[i].g + px[i].b;
+        if (sum > 0 && Mathf.Abs(px[0].r - 255) < 6 && px[0].g < 6 && Mathf.Abs(px[0].b - 255) < 6)
+            UnityEngine.Debug.Log("LOOKDEV MAGENTA " + name + " (renderer could not blit)");
         File.WriteAllBytes(OutDir + "/shots/" + name + ".png", bytes);
         UnityEngine.Debug.Log("LOOKDEV saved " + name + " bytes=" + bytes.Length);
     }
