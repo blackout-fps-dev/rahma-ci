@@ -20,7 +20,7 @@ mkdir -p /ci/proj/Assets/Look/Runtime /ci/proj/Assets/Look/Editor
 cp /ci/looksrc/LookAssets.cs /ci/looksrc/LookSwap.cs /ci/looksrc/LookCapture.cs /ci/proj/Assets/Look/Runtime/
 cp /ci/looksrc/LookSetup.cs /ci/looksrc/LookRender.cs /ci/looksrc/LookBuild.cs /ci/proj/Assets/Look/Editor/
 echo "== playback engines"; ls /opt/unity/Editor/Data/PlaybackEngines
-if [ -d /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport ]; then
+if [ "${SKIP_PLAYER:-0}" != "1" ] && [ -d /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport ]; then
   echo "== build linux player"
   "$UNITY" -batchmode -nographics -quit -projectPath /ci/proj -executeMethod LookBuild.Run -logFile /ci/out/build.log
   echo "build exit=$?"; grep -a 'LOOKDEV build' /ci/out/build.log

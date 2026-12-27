@@ -39,20 +39,25 @@ public static class LookSetup
             if (renderer == null) Debug.Log("LOOKDEV no UniversalRendererData on existing asset");
             return;
         }
-        renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
-        AssetDatabase.CreateAsset(renderer, Dir + "/Renderer.asset");
-        var ppd = FindAsset<PostProcessData>("PostProcessData", new[] { "Packages/com.unity.render-pipelines.universal" });
-        Debug.Log("LOOKDEV PostProcessData=" + (ppd ? AssetDatabase.GetAssetPath(ppd) : "NOT FOUND"));
-        if (ppd)
-        {
-            var so = new SerializedObject(renderer);
-            var p = so.FindProperty("postProcessData");
-            if (p != null) { p.objectReferenceValue = ppd; so.ApplyModifiedPropertiesWithoutUndo(); }
-            else Debug.Log("LOOKDEV no postProcessData prop");
-        }
-        urp = UniversalRenderPipelineAsset.Create(renderer);
+        // Let URP build its own renderer data: it fills in the shader resources the
+        // final blit needs. A hand-made UniversalRendererData leaves those null and the
+        // frame comes out as the magenta error image.
+        urp = UniversalRenderPipelineAsset.Create();
         urp.name = "URP-Look";
         AssetDatabase.CreateAsset(urp, Dir + "/URP-Look.asset");
+        var soR = new SerializedObject(urp);
+        var rl = soR.FindProperty("m_RendererDataList");
+        Debug.Log("LOOKDEV created URP asset, renderers=" + (rl != null ? rl.arraySize : -1));
+        if (rl != null && rl.arraySize > 0)
+        {
+            renderer = rl.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
+            if (renderer != null)
+            {
+                var soRd = new SerializedObject(renderer);
+                var sh = soRd.FindProperty("shaders");
+                Debug.Log("LOOKDEV renderer=" + renderer.name + " shaders=" + (sh != null && sh.objectReferenceValue != null ? AssetDatabase.GetAssetPath(sh.objectReferenceValue) : "NULL"));
+            }
+        }
         GraphicsSettings.defaultRenderPipeline = urp;
         QualitySettings.renderPipeline = urp;
         var soDbg = new SerializedObject(urp);
