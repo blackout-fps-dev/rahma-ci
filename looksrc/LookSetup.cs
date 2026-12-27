@@ -41,6 +41,32 @@ public static class LookSetup
         // Create the pipeline exactly the way the editor's own menu does: it is the only
         // path that fills the renderer's shader resources, and without those URP cannot
         // blit and every frame is magenta.
+        // Best source: the URP project template ships a fully wired pipeline + renderer.
+        foreach (var g in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { "Packages/com.unity.template.universal-3d" }))
+        {
+            var src = AssetDatabase.GUIDToAssetPath(g);
+            var dst = Dir + "/URP-FromTemplate.asset";
+            if (AssetDatabase.CopyAsset(src, dst))
+            {
+                var copied = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(dst);
+                if (copied != null)
+                {
+                    urp = copied;
+                    var soT = new SerializedObject(urp);
+                    var listT = soT.FindProperty("m_RendererDataList");
+                    Debug.Log("LOOKDEV template asset copied from " + src + " renderers=" + (listT != null ? listT.arraySize : -1));
+                    if (listT != null && listT.arraySize > 0)
+                        renderer = listT.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
+                    if (renderer != null)
+                    {
+                        GraphicsSettings.defaultRenderPipeline = urp;
+                        for (int q = 0; q < QualitySettings.count; q++) { QualitySettings.SetQualityLevel(q, false); QualitySettings.renderPipeline = urp; }
+                        AssetDatabase.SaveAssets();
+                        return;
+                    }
+                }
+            }
+        }
         bool menuOk = EditorApplication.ExecuteMenuItem("Assets/Create/Rendering/URP Asset (with Universal Renderer)");
         Debug.Log("LOOKDEV menu create=" + menuOk);
         AssetDatabase.Refresh();

@@ -15,6 +15,10 @@ public static class AddUrp
             Debug.Log("ADDURP added " + (list.Result != null ? list.Result.packageId : "?"));
         else
             Debug.LogError("ADDURP add failed: " + list.Error?.message);
+        var tpl = UnityEditor.PackageManager.Client.Add("com.unity.template.universal-3d");
+        var deadline2 = System.DateTime.UtcNow.AddMinutes(6);
+        while (!tpl.IsCompleted && System.DateTime.UtcNow < deadline2) System.Threading.Thread.Sleep(500);
+        Debug.Log("ADDURP template status=" + tpl.Status + " " + (tpl.Error != null ? tpl.Error.message : ""));
         AssetDatabase.Refresh();
     }
 
