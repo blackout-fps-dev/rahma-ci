@@ -34,7 +34,7 @@ jobs:
           mkdir -p out
           docker run --rm --user root -v "$PWD:/ci" -w /ci \
             -e UNITY_EMAIL -e UNITY_PASSWORD \
-            -e LIBGL_ALWAYS_SOFTWARE=1 -e GALLIUM_DRIVER=llvmpipe -e MESA_GL_VERSION_OVERRIDE=4.5 \
+            -e SKIP_PLAYER=1 -e LIBGL_ALWAYS_SOFTWARE=1 -e GALLIUM_DRIVER=llvmpipe -e MESA_GL_VERSION_OVERRIDE=4.5 \
             "$IMAGE" bash -lc 'bash /ci/.github/look-run.sh' 2>&1 | tee out/container.log
           echo "container exit=${PIPESTATUS[0]}"
       - name: upload
