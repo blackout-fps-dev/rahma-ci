@@ -61,9 +61,9 @@ public static class LookRender
         cam.targetTexture = rt;
         for (int i = 0; i < 3; i++) cam.Render();
 
-        var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
-        var setpass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
-        var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+        var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count", 1);
+        var setpass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count", 1);
+        var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count", 1);
         var sw = Stopwatch.StartNew();
         int n = 8;
         for (int i = 0; i < n; i++) cam.Render();

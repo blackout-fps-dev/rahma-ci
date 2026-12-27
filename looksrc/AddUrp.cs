@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public static class LookProbe
+public static class AddUrp
 {
     public static void AddUrp()
     {
@@ -12,9 +12,9 @@ public static class LookProbe
         var deadline = System.DateTime.UtcNow.AddMinutes(8);
         while (!list.IsCompleted && System.DateTime.UtcNow < deadline) System.Threading.Thread.Sleep(500);
         if (list.Status == UnityEditor.PackageManager.StatusCode.Success)
-            Debug.Log("LOOKPROBE added " + (list.Result != null ? list.Result.packageId : "?"));
+            Debug.Log("ADDURP added " + (list.Result != null ? list.Result.packageId : "?"));
         else
-            Debug.LogError("LOOKPROBE add failed: " + list.Error?.message);
+            Debug.LogError("ADDURP add failed: " + list.Error?.message);
         AssetDatabase.Refresh();
     }
 
@@ -34,7 +34,7 @@ public static class LookProbe
         var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         var shaderName = urp ? "Universal Render Pipeline/Lit" : "Standard";
         var sh = Shader.Find(shaderName);
-        Debug.Log("LOOKPROBE urp=" + urp + " shader=" + (sh != null ? sh.name : "NULL"));
+        Debug.Log("ADDURP urp=" + urp + " shader=" + (sh != null ? sh.name : "NULL"));
         if (sh != null) sphere.GetComponent<Renderer>().sharedMaterial = new Material(sh) { color = new Color(0.8f, 0.5f, 0.3f) };
         var lightGo = new GameObject("Sun");
         var light = lightGo.AddComponent<Light>();
@@ -51,7 +51,7 @@ public static class LookProbe
         RenderTexture.active = null;
         Directory.CreateDirectory("/ci/out");
         File.WriteAllBytes("/ci/out/smoke.png", tex.EncodeToPNG());
-        Debug.Log("LOOKPROBE wrote smoke.png");
+        Debug.Log("ADDURP wrote smoke.png");
         EditorApplication.Exit(0);
     }
 }
