@@ -30,33 +30,46 @@ public static class LookSetup
             urp = existing;
             var so0 = new SerializedObject(urp);
             var list = so0.FindProperty("m_RendererDataList");
-            Debug.Log("LOOKDEV reuse URP asset renderers=" + (list != null ? list.arraySize : -1));
             if (list != null && list.arraySize > 0)
                 renderer = list.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
             GraphicsSettings.defaultRenderPipeline = urp;
             QualitySettings.renderPipeline = urp;
+            Debug.Log("LOOKDEV reuse URP asset renderers=" + (list != null ? list.arraySize : -1));
             return;
         }
 
-        renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
-        AssetDatabase.CreateAsset(renderer, Dir + "/Renderer.asset");
-        // The editor's own "Create > URP Asset" fills every null shader slot from the
-        // package. Without them the renderer cannot blit and every frame is magenta.
-        ResourceReloader.TryReloadAllNullIn(renderer, "Packages/com.unity.render-pipelines.universal");
-        var ppd = FindAsset<PostProcessData>("PostProcessData", new[] { "Packages/com.unity.render-pipelines.universal" });
-        var soP = new SerializedObject(renderer);
-        var pP = soP.FindProperty("postProcessData");
-        if (pP != null && ppd != null) { pP.objectReferenceValue = ppd; soP.ApplyModifiedPropertiesWithoutUndo(); }
-        var soSh = new SerializedObject(renderer);
-        var shProp = soSh.FindProperty("shaders");
-        Debug.Log("LOOKDEV renderer shaders=" + (shProp != null && shProp.objectReferenceValue != null ? "ok" : "NULL") + " ppd=" + (ppd ? "ok" : "NULL"));
-        urp = UniversalRenderPipelineAsset.Create(renderer);
-        urp.name = "URP-Look";
-        AssetDatabase.CreateAsset(urp, Dir + "/URP-Look.asset");
-        GraphicsSettings.defaultRenderPipeline = urp;
-        QualitySettings.renderPipeline = urp;
-        AssetDatabase.SaveAssets();
-        Debug.Log("LOOKDEV pipeline created " + AssetDatabase.GetAssetPath(urp) + " lit=" + (Shader.Find("Universal Render Pipeline/Lit") != null));
+        // Create the pipeline exactly the way the editor's own menu does: it is the only
+        // path that fills the renderer's shader resources, and without those URP cannot
+        // blit and every frame is magenta.
+        bool menuOk = EditorApplication.ExecuteMenuItem("Assets/Create/Rendering/URP Asset (with Universal Renderer)");
+        Debug.Log("LOOKDEV menu create=" + menuOk);
+        AssetDatabase.Refresh();
+        foreach (var g in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { "Assets" }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(g);
+            var candidate = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (candidate == null) continue;
+            urp = candidate;
+            var so0 = new SerializedObject(urp);
+            var list = so0.FindProperty("m_RendererDataList");
+            if (list != null && list.arraySize > 0)
+                renderer = list.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
+            if (renderer == null) continue;
+            var soSh = new SerializedObject(renderer);
+            var sh = soSh.FindProperty("shaders");
+            Debug.Log("LOOKDEV menu asset " + path + " shaders=" + (sh != null && sh.objectReferenceValue != null ? "ok" : "NULL"));
+            if (sh == null || sh.objectReferenceValue == null) continue;
+            GraphicsSettings.defaultRenderPipeline = urp;
+            for (int i = 0; i < QualitySettings.count; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = urp;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("LOOKDEV pipeline assigned " + path);
+            return;
+        }
+        Debug.LogError("LOOKDEV no usable URP asset was created");
     }
 
     // Adds a renderer feature and returns a SerializedObject on it (null on failure).
