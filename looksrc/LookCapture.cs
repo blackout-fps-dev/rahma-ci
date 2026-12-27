@@ -17,8 +17,35 @@ public class LookCapture : MonoBehaviour
     const string OutDir = "/ci/out";
     public ScriptableRendererFeature ssao;
 
+    int variantIndex;
+    bool ready;
+
+    void Update()
+    {
+        if (!ready) return;
+        if (Input.GetMouseButtonDown(0) || Input.touchCount > 0)
+        {
+            variantIndex = 1 - variantIndex;
+            Apply(variantIndex == 1);
+            UnityEngine.Debug.Log("LOOKDEV switched to " + (variantIndex == 1 ? "after" : "before") + " fps=" + (1f / Mathf.Max(0.0001f, Time.smoothDeltaTime)).ToString("F1"));
+        }
+    }
+
     IEnumerator Start()
     {
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            Apply(false);
+            ready = true;
+            UnityEngine.Debug.Log("LOOKDEV android ready, variant=before");
+            float t = 0;
+            while (true)
+            {
+                yield return new WaitForSeconds(2f);
+                t += 2f;
+                UnityEngine.Debug.Log("LOOKDEV fps=" + (1f / Mathf.Max(0.0001f, Time.smoothDeltaTime)).ToString("F1") + " variant=" + (variantIndex == 1 ? "after" : "before") + " t=" + t);
+            }
+        }
         Directory.CreateDirectory(OutDir + "/shots");
         var cam = Camera.main;
         var data = cam.GetUniversalAdditionalCameraData();
@@ -34,13 +61,10 @@ public class LookCapture : MonoBehaviour
         foreach (var variant in new[] { "before", "after" })
         {
             bool look = variant == "after";
-            foreach (var s in Object.FindObjectsByType<LookSwap>(FindObjectsSortMode.None))
-                s.GetComponent<Renderer>().sharedMaterial = look ? s.after : s.before;
-            foreach (var l in lights) l.enabled = look;
-            if (vol) vol.gameObject.SetActive(look);
-            data.renderPostProcessing = look;
-            RenderSettings.fog = look;
-            if (ssao != null) ssao.SetActive(look);
+            Apply(look);
+            if (lights.Count == 0)
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type != LightType.Directional) lights.Add(l);
             if (probe && look) { try { probe.RenderProbe(); } catch (System.Exception e) { UnityEngine.Debug.Log("LOOKDEV probe: " + e.Message); } }
 
             cam.targetTexture = null;
@@ -73,6 +97,21 @@ public class LookCapture : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    void Apply(bool look)
+    {
+        var cam = Camera.main;
+        var data = cam.GetUniversalAdditionalCameraData();
+        var vol = Object.FindFirstObjectByType<Volume>();
+        foreach (var s in Object.FindObjectsByType<LookSwap>(FindObjectsSortMode.None))
+            s.GetComponent<Renderer>().sharedMaterial = look ? s.after : s.before;
+        foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            if (l.type != LightType.Directional) l.enabled = look;
+        if (vol) vol.gameObject.SetActive(look);
+        data.renderPostProcessing = look;
+        RenderSettings.fog = look;
+        if (ssao != null) ssao.SetActive(look);
     }
 
     void SaveScreen(string name)
