@@ -43,8 +43,8 @@ public class LookCapture : MonoBehaviour
             SetSSAO(look);
             if (probe && look) { try { probe.RenderProbe(); } catch (System.Exception e) { UnityEngine.Debug.Log("LOOKDEV probe: " + e.Message); } }
 
-            for (int i = 0; i < 4; i++) yield return null;
-            yield return new WaitForEndOfFrame();
+            for (int i = 0; i < 6; i++) yield return null;
+            File.WriteAllText(OutDir + "/progress.txt", "capturing " + variant + " frame=" + Time.frameCount);
             Save(rt, variant);
 
             var recB = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count", 1);
@@ -52,12 +52,17 @@ public class LookCapture : MonoBehaviour
             var recT = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count", 1);
             var sw = Stopwatch.StartNew();
             int n = 20;
-            for (int i = 0; i < n; i++) yield return new WaitForEndOfFrame();
+            var guard = Stopwatch.StartNew();
+            for (int i = 0; i < n; i++)
+            {
+                yield return null;
+                if (guard.Elapsed.TotalSeconds > 180) { UnityEngine.Debug.Log("LOOKDEV watchdog: frame loop slow, stopping at " + i); n = i + 1; break; }
+            }
             sw.Stop();
             double ms = sw.Elapsed.TotalMilliseconds / n;
             long b = recB.Valid ? recB.LastValue : -1, sp = recS.Valid ? recS.LastValue : -1, tr = recT.Valid ? recT.LastValue : -1;
             recB.Dispose(); recS.Dispose(); recT.Dispose();
-            UnityEngine.Debug.Log("LOOKDEV " + variant + " ms=" + ms.ToString("F1") + " batches=" + b + " setpass=" + sp + " tris=" + tr);
+            UnityEngine.Debug.Log("LOOKDEV frames=" + Time.frameCount + " " + variant + " ms=" + ms.ToString("F1") + " batches=" + b + " setpass=" + sp + " tris=" + tr);
             sb.Append("  \"").Append(variant).Append("\": {\"ms_per_frame\": ").Append(ms.ToString("F1"))
               .Append(", \"batches\": ").Append(b).Append(", \"setpass_calls\": ").Append(sp)
               .Append(", \"triangles\": ").Append(tr).Append("},\n");
