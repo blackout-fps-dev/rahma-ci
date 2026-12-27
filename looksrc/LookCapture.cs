@@ -48,6 +48,8 @@ public class LookCapture : MonoBehaviour
             ScreenCapture.CaptureScreenshot(OutDir + "/shots/" + variant + "_screen.png");
             for (int i = 0; i < 3; i++) yield return null;
 
+            UnityEngine.Debug.Log("LOOKDEV state cam=" + (cam != null) + " enabled=" + cam.enabled + " target=" + (cam.targetTexture != null) + " screen=" + Screen.width + "x" + Screen.height + " renderers=" + Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length);
+            SaveScreen(variant);
             cam.targetTexture = rt;
             for (int i = 0; i < 3; i++) yield return null;
             Save(rt, variant + "_rt");
@@ -71,6 +73,20 @@ public class LookCapture : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    void SaveScreen(string name)
+    {
+        try
+        {
+            var t = ScreenCapture.CaptureScreenshotAsTexture();
+            if (t != null)
+            {
+                File.WriteAllBytes(OutDir + "/shots/" + name + "_screen.png", t.EncodeToPNG());
+                UnityEngine.Debug.Log("LOOKDEV screen capture " + name + " " + t.width + "x" + t.height);
+            }
+        }
+        catch (System.Exception e) { UnityEngine.Debug.Log("LOOKDEV screen capture failed: " + e.Message); }
     }
 
     void Save(RenderTexture rt, string name)
