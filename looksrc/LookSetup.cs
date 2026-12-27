@@ -290,7 +290,3 @@ public static class LookSetup
     }
 }
 
-public class LookSwap : MonoBehaviour
-{
-    public Material before, after;
-}

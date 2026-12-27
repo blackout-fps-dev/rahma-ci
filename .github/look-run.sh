@@ -16,7 +16,9 @@ echo "== add urp (package only, no urp code in project yet)"
 "$UNITY" -batchmode -nographics -quit -projectPath /ci/proj -executeMethod AddUrp.Run -logFile /ci/out/addurp.log; echo "addurp exit=$?"
 grep -aE 'ADDURP|error CS' /ci/out/addurp.log | head -6
 grep -a 'render-pipelines' /ci/proj/Packages/manifest.json || echo "URP NOT IN MANIFEST"
-mkdir -p /ci/proj/Assets/Look && cp /ci/looksrc/LookAssets.cs /ci/looksrc/LookSetup.cs /ci/looksrc/LookRender.cs /ci/looksrc/LookCapture.cs /ci/looksrc/LookBuild.cs /ci/proj/Assets/Look/
+mkdir -p /ci/proj/Assets/Look/Runtime /ci/proj/Assets/Look/Editor
+cp /ci/looksrc/LookAssets.cs /ci/looksrc/LookSwap.cs /ci/looksrc/LookCapture.cs /ci/proj/Assets/Look/Runtime/
+cp /ci/looksrc/LookSetup.cs /ci/looksrc/LookRender.cs /ci/looksrc/LookBuild.cs /ci/proj/Assets/Look/Editor/
 echo "== playback engines"; ls /opt/unity/Editor/Data/PlaybackEngines
 if [ -d /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport ]; then
   echo "== build linux player"
