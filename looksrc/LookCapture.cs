@@ -11,6 +11,8 @@ using UnityEngine.Rendering.Universal;
 // capture with three methods, then keep whichever produced a real image.
 public class LookCapture : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Init() { UnityEngine.Debug.Log("LOOKDEV runtime init, scene will load next"); }
     const int W = 1280, H = 720;
     const string OutDir = "/ci/out";
     public ScriptableRendererFeature ssao;

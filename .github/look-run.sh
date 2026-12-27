@@ -27,7 +27,7 @@ if [ -d /opt/unity/Editor/Data/PlaybackEngines/LinuxStandaloneSupport ]; then
   ls -l /ci/proj/Build 2>&1 | head -5
   if [ -x /ci/proj/Build/look.x86_64 ]; then
     echo "== run player"
-    timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" /ci/proj/Build/look.x86_64 \
+    timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" /ci/proj/Build/look.x86_64 \
       -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile /ci/out/player.log
     echo "player exit=$?"
     grep -a 'LOOKDEV' /ci/out/player.log | head -20
