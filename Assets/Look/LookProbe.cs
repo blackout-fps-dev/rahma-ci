@@ -12,7 +12,7 @@ public static class LookProbe
         var deadline = System.DateTime.UtcNow.AddMinutes(8);
         while (!list.IsCompleted && System.DateTime.UtcNow < deadline) System.Threading.Thread.Sleep(500);
         if (list.Status == UnityEditor.PackageManager.StatusCode.Success)
-            foreach (var p in list.Result) Debug.Log("LOOKPROBE added " + p.packageId);
+            Debug.Log("LOOKPROBE added " + (list.Result != null ? list.Result.packageId : "?"));
         else
             Debug.LogError("LOOKPROBE add failed: " + list.Error?.message);
         AssetDatabase.Refresh();
