@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-mode="blend" data-motion="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نور — مواقيت الصلاة والأذان</title>
+<meta name="description" content="نور: مواقيت الصلاة على طريقة الهيئة المصرية العامة للمساحة، أذان بيسمع والموبايل ساكت، شغال أوفلاين، ومن غير صلاحية الموقع.">
+<meta name="theme-color" content="#2B0505">
+<meta property="og:type" content="website">
+<meta property="og:title" content="نور — مواقيت الصلاة والأذان">
+<meta property="og:description" content="مواقيت على طريقة الهيئة المصرية العامة للمساحة، أذان بيرنّ والموبايل ساكت، شغال أوفلاين، ومش بيطلب موقعك.">
+<meta property="og:image" content="https://noor-azan-eg.surge.sh/og.png">
+<meta property="og:url" content="https://noor-azan-eg.surge.sh/">
+<link rel="canonical" href="https://noor-azan-eg.surge.sh/">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://noor-azan-eg.surge.sh/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="نور">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232B0505'/><path d='M21 9a8 8 0 1 0 4 10 6.5 6.5 0 0 1-4-10z' fill='%23C99A5B'/></svg>">
+<style>
+@font-face{font-family:Cairo;src:url(fonts/Cairo-sub.ttf) format('truetype');font-weight:200 1000;font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/Amiri-sub.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-Regular-sub.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-SemiBold-sub.ttf) format('truetype');font-weight:600;font-display:swap}
+
+:root{
+  --r:22px; --rl:30px;
+  --ff:Cairo,"Segoe UI",system-ui,sans-serif;
+  --ffa:Amiri,"Cairo",serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+/* wine range — also the base so the page works before JS runs */
+:root,.tone-wine{
+  --bg:#2B0505; --bg2:#4A0E0E; --deep:#1c0303;
+  --card:#500B1F; --card2:#6B0F2A; --line:rgba(201,154,91,.22);
+  --accent:#C99A5B; --accent2:#E8C39E; --text:#FFF0F3;
+  --muted:rgba(232,195,158,.76); --onaccent:#2B0505;
+  --surfTop:#631228; --surfBot:#3E0A16;
+  --shadow:rgba(0,0,0,.66);
+  --glow:rgba(201,154,91,.22);
+  --chip:rgba(255,240,243,.06);
+  --tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23C99A5B' stroke-opacity='0.22' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/><path d='M98.80 76.07 L72.30 72.30 L76.07 98.80 L60.00 77.40 L43.93 98.80 L47.70 72.30 L21.20 76.07 L42.60 60.00 L21.20 43.93 L47.70 47.70 L43.93 21.20 L60.00 42.60 L76.07 21.20 L72.30 47.70 L98.80 43.93 L77.40 60.00 Z'/>M0.0 -30.0 L30.0 0.0 L0.0 30.0 L-30.0 0.0 ZM120.0 -30.0 L150.0 0.0 L120.0 30.0 L90.0 0.0 ZM0.0 90.0 L30.0 120.0 L0.0 150.0 L-30.0 120.0 ZM120.0 90.0 L150.0 120.0 L120.0 150.0 L90.0 120.0 Z</g></svg>");
+}
+/* the band where wine shifts through deep violet */
+.tone-mid{
+  --bg:#1B0620; --bg2:#2E0A32; --deep:#12030f;
+  --card:#3A0C33; --card2:#521343; --line:rgba(196,130,180,.26);
+  --accent:#C99A5B; --accent2:#E0B8C9; --text:#FFF0F3;
+  --muted:rgba(224,184,201,.78); --onaccent:#2B0505;
+  --surfTop:#4A1140; --surfBot:#26081f;
+  --shadow:rgba(0,0,0,.7); --glow:rgba(160,90,200,.24);
+  --chip:rgba(255,240,243,.06);
+  --tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23D08AA8' stroke-opacity='0.22' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/></g></svg>");
+}
+/* purple range */
+.tone-violet{
+  --bg:#0B0218; --bg2:#1A0B2E; --deep:#05010c;
+  --card:#2D1B4E; --card2:#3D2568; --line:rgba(167,139,250,.24);
+  --accent:#A78BFA; --accent2:#E9D5FF; --text:#E9D5FF;
+  --muted:rgba(201,181,255,.78); --onaccent:#0B0218;
+  --surfTop:#37225E; --surfBot:#1E1236;
+  --shadow:rgba(0,0,0,.72);
+  --glow:rgba(124,58,237,.32);
+  --chip:rgba(233,213,255,.06);
+  --tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23A78BFA' stroke-opacity='0.24' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/><path d='M98.80 76.07 L72.30 72.30 L76.07 98.80 L60.00 77.40 L43.93 98.80 L47.70 72.30 L21.20 76.07 L42.60 60.00 L21.20 43.93 L47.70 47.70 L43.93 21.20 L60.00 42.60 L76.07 21.20 L72.30 47.70 L98.80 43.93 L77.40 60.00 Z'/>M0.0 -30.0 L30.0 0.0 L0.0 30.0 L-30.0 0.0 ZM120.0 -30.0 L150.0 0.0 L120.0 30.0 L90.0 0.0 ZM0.0 90.0 L30.0 120.0 L0.0 150.0 L-30.0 120.0 ZM120.0 90.0 L150.0 120.0 L120.0 150.0 L90.0 120.0 Z</g></svg>");
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:var(--ff); color:#FFF0F3;
+  background:#2B0505; background-image:var(--page); background-size:100% 100%;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:background .6s var(--ease),color .6s var(--ease);
+}
+/* the two palettes live in the same page: the wine range at the top, through
+   deep violet in the middle, into the purple range at the bottom */
+html[data-mode="blend"]{--page:linear-gradient(180deg,#2B0505 0%,#38070C 11%,#4A0E0E 22%,#3A0A16 33%,#2B0522 44%,#1B0620 50%,#150725 56%,#1A0B2E 66%,#130627 80%,#0B0218 90%,#0B0218 100%)}
+html[data-mode="wine"]{--page:linear-gradient(180deg,#2B0505 0%,#4A0E0E 26%,#2B0505 52%,#3E0A16 76%,#2B0505 100%)}
+html[data-mode="purple"]{--page:linear-gradient(180deg,#0B0218 0%,#1A0B2E 26%,#12061F 56%,#1A0B2E 82%,#0B0218 100%)}
+html[data-mode="purple"] .tone-wine,html[data-mode="purple"] .tone-mid{ --tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23A78BFA' stroke-opacity='0.24' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/><path d='M98.80 76.07 L72.30 72.30 L76.07 98.80 L60.00 77.40 L43.93 98.80 L47.70 72.30 L21.20 76.07 L42.60 60.00 L21.20 43.93 L47.70 47.70 L43.93 21.20 L60.00 42.60 L76.07 21.20 L72.30 47.70 L98.80 43.93 L77.40 60.00 Z'/>M0.0 -30.0 L30.0 0.0 L0.0 30.0 L-30.0 0.0 ZM120.0 -30.0 L150.0 0.0 L120.0 30.0 L90.0 0.0 ZM0.0 90.0 L30.0 120.0 L0.0 150.0 L-30.0 120.0 ZM120.0 90.0 L150.0 120.0 L120.0 150.0 L90.0 120.0 Z</g></svg>");
+  --bg:#0B0218; --bg2:#1A0B2E; --deep:#05010c; --card:#2D1B4E; --card2:#3D2568;
+  --line:rgba(167,139,250,.24); --accent:#A78BFA; --accent2:#E9D5FF; --text:#E9D5FF;
+  --muted:rgba(201,181,255,.78); --onaccent:#0B0218; --surfTop:#37225E; --surfBot:#1E1236;
+  --shadow:rgba(0,0,0,.72); --glow:rgba(124,58,237,.32); --chip:rgba(233,213,255,.06);
+}
+html[data-mode="wine"] .tone-violet,html[data-mode="wine"] .tone-mid{ --tile:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23C99A5B' stroke-opacity='0.22' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/><path d='M98.80 76.07 L72.30 72.30 L76.07 98.80 L60.00 77.40 L43.93 98.80 L47.70 72.30 L21.20 76.07 L42.60 60.00 L21.20 43.93 L47.70 47.70 L43.93 21.20 L60.00 42.60 L76.07 21.20 L72.30 47.70 L98.80 43.93 L77.40 60.00 Z'/>M0.0 -30.0 L30.0 0.0 L0.0 30.0 L-30.0 0.0 ZM120.0 -30.0 L150.0 0.0 L120.0 30.0 L90.0 0.0 ZM0.0 90.0 L30.0 120.0 L0.0 150.0 L-30.0 120.0 ZM120.0 90.0 L150.0 120.0 L120.0 150.0 L90.0 120.0 Z</g></svg>");
+  --bg:#2B0505; --bg2:#4A0E0E; --deep:#1c0303; --card:#500B1F; --card2:#6B0F2A;
+  --line:rgba(201,154,91,.22); --accent:#C99A5B; --accent2:#E8C39E; --text:#FFF0F3;
+  --muted:rgba(232,195,158,.76); --onaccent:#2B0505; --surfTop:#631228; --surfBot:#3E0A16;
+  --shadow:rgba(0,0,0,.66); --glow:rgba(201,154,91,.22); --chip:rgba(255,240,243,.06);
+}
+body::after{
+  content:""; position:fixed; inset:-10%; z-index:-1; pointer-events:none; opacity:.9;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23C99A5B' stroke-opacity='0.13' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/><path d='M98.80 76.07 L72.30 72.30 L76.07 98.80 L60.00 77.40 L43.93 98.80 L47.70 72.30 L21.20 76.07 L42.60 60.00 L21.20 43.93 L47.70 47.70 L43.93 21.20 L60.00 42.60 L76.07 21.20 L72.30 47.70 L98.80 43.93 L77.40 60.00 Z'/>M0.0 -30.0 L30.0 0.0 L0.0 30.0 L-30.0 0.0 ZM120.0 -30.0 L150.0 0.0 L120.0 30.0 L90.0 0.0 ZM0.0 90.0 L30.0 120.0 L0.0 150.0 L-30.0 120.0 ZM120.0 90.0 L150.0 120.0 L120.0 150.0 L90.0 120.0 Z</g></svg>");
+  background-size:116px 116px;
+  animation:drift 150s linear infinite;
+}
+
+@keyframes drift{to{transform:translate3d(-120px,-120px,0)}}
+
+/* ---------- 3D surface language ---------- */
+.surf{
+  position:relative; border-radius:26px;
+  background-image:var(--tile),
+    radial-gradient(125% 95% at 50% 118%, color-mix(in srgb,var(--accent) 20%,transparent), transparent 62%),
+    linear-gradient(178deg,var(--surfTop),var(--surfBot));
+  background-size:92px 92px, auto, auto;
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    inset 0 -1px 0 rgba(0,0,0,.55),
+    0 18px 34px -18px var(--shadow),
+    0 2px 0 rgba(0,0,0,.35);
+}
+.surf::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='none' stroke='%23C99A5B' stroke-opacity='.45' stroke-width='1.1'><path d='M4 44C4 22 22 4 44 4'/><path d='M4 56C27 56 56 27 56 4'/><circle cx='10' cy='10' r='1.7' fill='%23C99A5B' stroke='none'/></g></svg>"), linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 46%);
+  background-repeat:no-repeat, no-repeat;
+  background-position:right 6px top 6px, 0 0;
+  background-size:76px 76px, 100% 100%;
+}
+.btn3d{
+  display:inline-flex; align-items:center; gap:.55rem; cursor:pointer;
+  font:600 1rem/1 var(--ff); color:var(--onaccent);
+  padding:.95rem 1.5rem; border-radius:16px; border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(180deg,var(--accent2),var(--accent) 62%,color-mix(in srgb,var(--accent) 82%,#000));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 -2px 0 rgba(0,0,0,.28),
+    0 10px 22px -10px color-mix(in srgb,var(--accent) 70%,transparent),
+    0 2px 0 color-mix(in srgb,var(--accent) 55%,#000);
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease),filter .18s var(--ease);
+  text-decoration:none; transform:translateZ(0);
+}
+.btn3d:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.btn3d:active{transform:translateY(1px);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 4px 10px -8px #000}
+.btn3d.ghost{
+  background:linear-gradient(180deg,var(--chip),transparent);
+  color:var(--text); border-color:var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 20px -16px #000;
+}
+
+/* ---------- layout ---------- */
+.wrap{width:min(1160px,92vw); margin-inline:auto}
+section{position:relative; padding:clamp(40px,6vw,84px) 0}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:.5rem; font:500 .82rem/1 var(--ff);
+  color:var(--accent2); letter-spacing:.02em; padding:.5rem .9rem; border-radius:999px;
+  background:var(--chip); border:1px solid var(--line); margin-bottom:1.1rem;
+}
+h1,h2,h3{margin:0; font-weight:700; letter-spacing:-.01em; line-height:1.25}
+h2{font-size:clamp(1.6rem,3.6vw,2.6rem)}
+.lead{color:var(--muted); font-size:clamp(1rem,1.5vw,1.15rem); line-height:1.85; max-width:56ch}
+
+/* ---------- reveal ---------- */
+/* ---- motion switch: change data-motion on <html> to 1, 2 or 3 ---- */
+.rv{opacity:0; will-change:opacity,transform; transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1}
+html[data-motion="1"] .rv{transform:translate3d(0,22px,0); transition-delay:calc(var(--i,0)*90ms)}
+html[data-motion="1"] .rv.in{transform:none}
+html[data-motion="2"] .rv{transform:scale(.988); transition-delay:calc(var(--i,0)*130ms)}
+html[data-motion="2"] .rv.in{transform:none}
+html[data-motion="3"] section{perspective:1200px}
+html[data-motion="3"] .rv{transform:translate3d(0,10px,-70px) scale(.965); transition:opacity .9s var(--ease),transform .9s var(--ease); transition-delay:calc(var(--i,0)*110ms)}
+html[data-motion="3"] .rv.in{transform:none}
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1!important; transform:none!important; transition:none!important}
+  body::after{animation:none}
+  *{animation-duration:.001s!important; animation-iteration-count:1!important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- topbar ---------- */
+header.bar{
+  position:fixed; inset-block-start:0; inset-inline:0; z-index:60;
+  backdrop-filter:blur(14px); background:color-mix(in srgb,var(--bg) 72%,transparent);
+  border-bottom:1px solid var(--line);
+  transform:translateY(-100%); transition:transform .5s var(--ease);
+}
+header.bar.on{transform:none}
+.bar-in{display:flex; align-items:center; gap:1rem; padding:.7rem 0}
+.brand{display:flex; align-items:center; gap:.6rem; font-weight:700; font-size:1.25rem; margin-inline-end:auto}
+.brand .mk{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--accent2),var(--accent)); box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px -8px #000}
+.brand .mk svg{width:20px;height:20px}
+.tg{display:flex; gap:.35rem; padding:.28rem; border-radius:14px; background:var(--chip); border:1px solid var(--line)}
+.tg button{
+  font:600 .82rem/1 var(--ff); color:var(--muted); background:none; border:0; cursor:pointer;
+  padding:.55rem .8rem; border-radius:11px; transition:.25s var(--ease);
+}
+.tg button[aria-pressed="true"]{
+  color:var(--onaccent); background:linear-gradient(180deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 12px -8px #000;
+}
+.bar .btn3d{padding:.7rem 1.1rem; font-size:.9rem}
+@media(max-width:720px){.bar .btn3d{display:none}.brand{font-size:1.1rem}}
+
+/* ---------- hero ---------- */
+.hero{padding-block-start:clamp(90px,14vh,150px); min-height:100svh; display:flex; align-items:center}
+.hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(24px,5vw,64px); align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr; text-align:center; justify-items:center}}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem); line-height:1.05}
+.hero h1 .word{
+  font-family:var(--ffa); font-weight:400;
+  background:linear-gradient(180deg,#fff,var(--accent2) 55%,var(--accent));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+.hero p.lead{margin-block:1.2rem 2rem}
+.cta{display:flex; gap:.8rem; flex-wrap:wrap}
+@media(max-width:900px){.cta{justify-content:center}}
+.chips{display:flex; gap:.6rem; flex-wrap:wrap; margin-block-start:2rem}
+@media(max-width:900px){.chips{justify-content:center}}
+.chip{font:500 .85rem/1 var(--ff); color:var(--muted); padding:.6rem .9rem; border-radius:999px;
+  background:var(--chip); border:1px solid var(--line); display:flex; align-items:center; gap:.45rem}
+.chip svg{width:15px;height:15px;color:var(--accent)}
+.hero-art{perspective:1400px; display:grid; place-items:center; width:100%}
+
+/* ---------- phone mockup ---------- */
+.phone{
+  --pw:300px; width:var(--pw); height:calc(var(--pw)*2.03);
+  position:relative; transform-style:preserve-3d; will-change:transform;
+  transition:transform .35s var(--ease);
+}
+.phone .frame{
+  position:absolute; inset:0; border-radius:calc(var(--pw)*.155);
+  background:linear-gradient(155deg,#4a3733,#1d1416 42%,#0a0607 72%,#33262a);
+  padding:calc(var(--pw)*.032);
+  box-shadow:
+    inset 0 0 0 1px rgba(201,154,91,.34),
+    inset 0 0 0 calc(var(--pw)*.012) #0a0707,
+    0 40px 80px -30px rgba(0,0,0,.85),
+    0 10px 30px -12px rgba(0,0,0,.6);
+  transform:translateZ(0);
+}
+.phone .screen{
+  position:relative; height:100%; border-radius:calc(var(--pw)*.125); overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 60%,var(--deep));
+  font-size:calc(var(--pw)/34); line-height:1.35; color:var(--text);
+  display:flex; flex-direction:column; isolation:isolate;
+}
+.phone .screen::before{
+  content:""; position:absolute; inset:0; z-index:0; opacity:.9;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23C99A5B' stroke-opacity='0.13' stroke-width='1.05' stroke-linejoin='round'><path d='M40 0 L80 0 L120 40 L120 80 L80 120 L40 120 L0 80 L0 40 Z'/><path d='M98.80 76.07 L72.30 72.30 L76.07 98.80 L60.00 77.40 L43.93 98.80 L47.70 72.30 L21.20 76.07 L42.60 60.00 L21.20 43.93 L47.70 47.70 L43.93 21.20 L60.00 42.60 L76.07 21.20 L72.30 47.70 L98.80 43.93 L77.40 60.00 Z'/>M0.0 -30.0 L30.0 0.0 L0.0 30.0 L-30.0 0.0 ZM120.0 -30.0 L150.0 0.0 L120.0 30.0 L90.0 0.0 ZM0.0 90.0 L30.0 120.0 L0.0 150.0 L-30.0 120.0 ZM120.0 90.0 L150.0 120.0 L120.0 150.0 L90.0 120.0 Z</g></svg>");
+  background-size:58px 58px;
+}
+.phone .gloss{
+  position:absolute; inset:0; border-radius:calc(var(--pw)*.155); pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.04) 22%,transparent 40%);
+  mix-blend-mode:screen; transform:translateZ(2px);
+}
+.phone .notch{
+  position:absolute; inset-block-start:calc(var(--pw)*.05); inset-inline-start:50%; translate:-50% 0;
+  width:34%; height:calc(var(--pw)*.038); border-radius:99px; background:#080505; z-index:4;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.phone .screens{position:absolute; inset:0; z-index:1}
+.scr{position:absolute; inset:0; display:flex; flex-direction:column; padding:1.5em 1em .6em;
+  opacity:0; transform:translateY(.6em) scale(.99); transition:opacity .6s var(--ease),transform .6s var(--ease);
+  pointer-events:none}
+.scr.on{opacity:1; transform:none}
+
+/* status bar */
+.sbar{display:flex; justify-content:space-between; align-items:center; font-size:.72em;
+  color:var(--muted); padding-inline:.5em; margin-block-end:.5em; font-family:Poppins,sans-serif}
+.sbar .dots{display:flex; gap:.25em; align-items:center}
+.sbar i{width:.35em;height:.35em;border-radius:50%;background:currentColor;opacity:.8}
+
+/* header */
+.phead{display:flex; align-items:center; gap:.6em; margin-block-end:.8em}
+.avatar{width:2.1em;height:2.1em;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--accent2),var(--accent)); display:grid; place-items:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px -6px #000}
+.avatar svg{width:1.2em;height:1.2em;color:var(--onaccent)}
+.phead .who{font-size:.95em; font-weight:700; line-height:1.3}
+.phead .loc{font-size:.75em; color:var(--muted); display:flex; align-items:center; gap:.3em}
+.phead .bell{margin-inline-start:auto; width:2.2em;height:2.2em;border-radius:.8em; display:grid;place-items:center;
+  background:var(--chip); border:1px solid var(--line)}
+.phead .bell svg{width:1.05em;height:1.05em;color:var(--accent2)}
+
+/* hero card inside phone */
+.phero{position:relative; border-radius:1.1em; padding:.9em .9em 1em; overflow:hidden;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--card2) 88%,#fff 6%),var(--card) 60%,var(--surfBot));
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.5),0 14px 26px -18px #000}
+.phero .dt{font-size:.68em; color:var(--muted); display:flex; justify-content:space-between; gap:.5em}
+.phero .nx{font-size:.72em; color:var(--muted); margin-block-start:.9em; text-align:center; letter-spacing:.04em}
+.phero .pname{font-size:1.5em; font-weight:700; text-align:center; margin-block-start:.15em}
+.phero .cd{display:flex; justify-content:center; align-items:baseline; gap:.28em; margin-block:.35em .1em;
+  font-family:Poppins,sans-serif; font-weight:600; font-size:1.85em; letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff,var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.phero .cd small{font-family:var(--ff); font-size:.36em; color:var(--muted); -webkit-text-fill-color:var(--muted); font-weight:500}
+.phero .pbar{height:.3em; border-radius:99px; background:rgba(0,0,0,.4); margin-block:.7em .5em; overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.phero .pbar i{display:block; height:100%; width:64%; border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 8px var(--accent)}
+.phero .mosque{position:absolute; inset-inline-end:-.4em; inset-block-end:-.2em; width:6.4em; opacity:.9}
+.phero .mosque svg{width:100%;height:auto;display:block}
+
+/* week strip */
+.week{display:flex; gap:.25em; margin-block:.8em .7em}
+.week b{flex:1; text-align:center; font-weight:500; font-size:.62em; color:var(--muted); padding:.45em 0; border-radius:.6em}
+.week b.on{background:linear-gradient(180deg,var(--accent2),var(--accent)); color:var(--onaccent); font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 12px -8px #000}
+
+/* prayer rows */
+.plist{display:flex; flex-direction:column; gap:.4em; overflow:hidden; flex:1; justify-content:space-evenly}
+.prow{display:flex; align-items:center; gap:.6em; padding:.55em .7em; border-radius:.75em;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card) 70%,transparent),color-mix(in srgb,var(--deep) 60%,transparent));
+  border:1px solid rgba(255,255,255,.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 12px -12px #000}
+.prow .ic{width:1.5em;height:1.5em;border-radius:.5em; display:grid;place-items:center; flex:0 0 auto;
+  background:color-mix(in srgb,var(--accent) 16%,transparent); border:1px solid var(--line)}
+.prow .ic svg{width:.95em;height:.95em;color:var(--accent2)}
+.prow .nm{font-size:.82em; font-weight:500}
+.prow .tm{margin-inline-start:auto; font-family:Poppins,sans-serif; font-size:.78em; color:var(--muted)}
+.prow.on{background:linear-gradient(180deg,var(--card2),var(--card));
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 12px 22px -14px #000;
+  transform:translateZ(0)}
+.prow.on .nm{font-weight:700; color:#fff}
+.prow.on .tm{color:var(--accent2)}
+.prow.on .ic{background:linear-gradient(180deg,var(--accent2),var(--accent)); border-color:transparent}
+.prow.on .ic svg{color:var(--onaccent)}
+
+.verse{display:flex; align-items:center; gap:.6em; margin-block:.5em 0; padding:.6em .7em; border-radius:.8em;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card) 55%,transparent),transparent); border:1px solid var(--line)}
+.verse .vi{width:1.8em;height:1.8em;border-radius:50%; display:grid;place-items:center; flex:0 0 auto;
+  background:linear-gradient(180deg,var(--accent2),var(--accent)); box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.verse .vi svg{width:1em;height:1em;color:var(--onaccent)}
+.verse .vt{font-size:.7em; line-height:1.7; color:var(--text)}
+.verse .vs{font-size:.6em; color:var(--muted); margin-block-start:.15em}
+.qbtn{margin-block-start:.2em; text-align:center; font-size:.72em; font-weight:700; color:var(--onaccent);
+  padding:.6em; border-radius:.7em; background:linear-gradient(180deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 12px -8px #000}
+.qdist{font-size:.66em; color:var(--muted); text-align:center}
+
+/* bottom bar */
+.pnav{margin-block-start:auto; display:flex; justify-content:space-around; align-items:center;
+  padding:.55em .2em .3em; border-block-start:1px solid var(--line);
+  background:linear-gradient(0deg,color-mix(in srgb,var(--deep) 80%,transparent),transparent)}
+.pnav span{display:grid; place-items:center; gap:.15em; font-size:.55em; color:var(--muted); opacity:.75}
+.pnav span.on{color:var(--accent2); opacity:1}
+.pnav svg{width:1.35em;height:1.35em}
+
+/* ---------- qibla screen ---------- */
+.qwrap{display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:.9em}
+.qcomp{position:relative; width:9.5em; height:9.5em; border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--card2) 80%,transparent),var(--deep));
+  border:1px solid var(--line);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.6),0 10px 24px -16px #000}
+.qcomp .ring{position:absolute; inset:.5em; border-radius:50%; border:1px dashed color-mix(in srgb,var(--accent) 35%,transparent);
+  animation:spin 40s linear infinite}
+.qcomp .needle{position:absolute; inset:0; display:grid; place-items:center; transform:rotate(-38deg); transition:transform 1.6s var(--ease)}
+.qcomp .needle svg{width:60%; height:60%; filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.qcomp .kaaba{position:absolute; inset-block-start:.7em; inset-inline-start:50%; translate:-50% 0;
+  width:1.6em;height:1.6em;border-radius:.45em; display:grid; place-items:center;
+  background:linear-gradient(180deg,#3a2f26,#171310); border:1px solid rgba(201,154,91,.5)}
+.qcomp .kaaba svg{width:1em;height:1em;color:var(--accent)}
+.qcard{text-align:center}
+.qcard b{font-size:1.6em; font-family:Poppins,sans-serif}
+.qcard p{margin:.2em 0 0; font-size:.72em; color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- azkar screen ---------- */
+.az{flex:1; display:flex; flex-direction:column; gap:.8em; justify-content:center; align-items:center; text-align:center}
+.az .txt{font-size:1.02em; line-height:1.9; padding:1.1em .9em; border-radius:.9em; width:100%;
+  background:var(--chip); border:1px solid var(--line); color:var(--text)}
+.counter{position:relative; width:9em;height:9em; border-radius:50%; display:grid; place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--p,33)*1%),rgba(0,0,0,.35) 0);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.5),0 12px 24px -16px #000}
+.counter::before{content:""; position:absolute; inset:.55em; border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,var(--card2),var(--card) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.5)}
+.counter b{position:relative; font-family:Poppins,sans-serif; font-size:2.1em; font-weight:600;
+  background:linear-gradient(180deg,#fff,var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.az .lbl{font-size:.72em; color:var(--muted)}
+
+/* ---------- adhan screen ---------- */
+.arow{display:flex; align-items:center; gap:.7em; padding:.7em .8em; border-radius:.8em; background:var(--chip);
+  border:1px solid var(--line); font-size:.8em}
+.arow + .arow{margin-block-start:.45em}
+.sw{margin-inline-start:auto; width:2.4em;height:1.3em;border-radius:99px; position:relative; flex:0 0 auto;
+  background:linear-gradient(180deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.3)}
+.sw::after{content:""; position:absolute; inset-block-start:.13em; inset-inline-end:.13em; width:1.05em;height:1.05em;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#d8d8d8); box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.sw.off{background:rgba(0,0,0,.4)}
+.sw.off::after{inset-inline-end:auto; inset-inline-start:.13em; background:linear-gradient(180deg,#8a8a8a,#5a5a5a)}
+.mz{display:flex; align-items:center; gap:.6em; padding:.55em .7em; border-radius:.7em; font-size:.78em; background:var(--chip);
+  border:1px solid transparent}
+.mz + .mz{margin-block-start:.35em}
+.mz.on{border-color:color-mix(in srgb,var(--accent) 60%,transparent); background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.mz .ck{margin-inline-start:auto; color:var(--accent); font-weight:700}
+
+/* ---------- calendar ---------- */
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:.3em; font-size:.7em; text-align:center}
+.cal span{color:var(--muted); font-size:.9em}
+.cal b{font-weight:500; padding:.45em 0; border-radius:.45em}
+.cal b.on{background:linear-gradient(180deg,var(--accent2),var(--accent)); color:var(--onaccent); font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* ---------- cities ---------- */
+.cities{display:flex; flex-direction:column; gap:.45em; flex:1; justify-content:center}
+.city{display:flex; align-items:center; gap:.6em; padding:.65em .8em; border-radius:.7em; font-size:.8em; background:var(--chip)}
+.city.on{background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.city .pin{width:1.3em;height:1.3em;color:var(--accent)}
+.city .ck{margin-inline-start:auto; color:var(--accent)}
+
+/* real captures from the app */
+.screen img.shot{width:100%; height:100%; object-fit:cover; display:block}
+.hero-shot{position:absolute; inset:0; opacity:0; transition:opacity 1.4s var(--ease)}
+.hero-shot.on{opacity:1}
+.panel3d{position:relative; max-width:430px; width:100%; border-radius:26px; overflow:hidden;
+  border:1px solid var(--line);
+  box-shadow:0 46px 80px -46px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px rgba(0,0,0,.35);
+  transform:rotateY(-7deg) rotateX(3deg); transform-style:preserve-3d}
+.panel3d img{display:block; width:100%; height:auto}
+.panel3d::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.10),transparent 42%)}
+.two-phones{display:flex; gap:clamp(14px,2.4vw,30px); justify-content:center; flex-wrap:wrap; perspective:1600px}
+
+.typecard{width:min(430px,100%); padding:clamp(18px,2.6vw,28px); border-radius:var(--r)}
+.typecard .trow{display:flex; align-items:center; gap:1rem; padding-block:.7rem}
+.typecard .tlabel{flex:0 0 auto; min-width:4.2em; font:600 .78rem/1 var(--ff); color:var(--onaccent);
+  text-align:center; padding:.45rem .6rem; border-radius:.6rem;
+  background:linear-gradient(180deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 12px -8px #000}
+.typecard .tsample{line-height:1.4; color:var(--text)}
+.typecard .small .tsample{font-size:.95rem; color:var(--muted)}
+.typecard .big .tsample{font-size:1.55rem; font-weight:700}
+.typecard .tdivider{height:1px; background:var(--line)}
+
+/* ---------- feature section ---------- */
+.feat{display:grid; grid-template-columns:1fr 1fr; gap:clamp(22px,4.5vw,64px); align-items:center; margin-block-end:clamp(44px,5.5vw,88px)}
+.feat:nth-child(even) .feat-art{order:-1}
+@media(max-width:880px){
+  .feat{grid-template-columns:1fr; text-align:center; justify-items:center}
+  .feat:nth-child(even) .feat-art{order:0}
+  .feat .lead{margin-inline:auto}
+}
+.feat h3{font-size:clamp(1.35rem,2.6vw,2rem); margin-block-end:.7rem}
+.steps{list-style:none; padding:0; margin:1.5rem 0 0; display:flex; flex-direction:column; gap:.8rem; max-width:44ch}
+.steps li{display:flex; gap:.8rem; align-items:flex-start; color:var(--muted); line-height:1.7; font-size:.98rem}
+.steps .n{flex:0 0 auto; width:1.7rem;height:1.7rem;border-radius:.6rem; display:grid; place-items:center;
+  font:600 .8rem/1 Poppins,sans-serif; color:var(--onaccent);
+  background:linear-gradient(180deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 10px -6px #000}
+.feat-art{display:grid; place-items:center; perspective:1200px; width:100%}
+.float{animation:float 9s ease-in-out infinite}
+.float.d1{animation-delay:-3s}
+.float.d2{animation-delay:-6s}
+@keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
+
+section{color:var(--text); transition:color .5s var(--ease)}
+
+/* ---------- welcome / splash ---------- */
+#splash{
+  position:fixed; inset:0; z-index:90; display:grid; place-items:center; text-align:center;
+  background:radial-gradient(70% 60% at 50% 38%,#3a0710 0%,#2B0505 55%,#1c0303 100%);
+  transition:opacity .9s var(--ease),transform 1.1s var(--ease),visibility .9s;
+  will-change:opacity,transform;
+}
+#splash.gone{opacity:0; transform:scale(1.04); visibility:hidden; pointer-events:none}
+.sp-in{display:flex; flex-direction:column; align-items:center; gap:1.1rem; padding:2rem}
+.sp-mark{position:relative; width:min(210px,42vw); aspect-ratio:1; display:grid; place-items:center}
+.sp-mark .halo{position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle,rgba(201,154,91,.28),transparent 66%); animation:pulse 5s ease-in-out infinite}
+.sp-mark svg{width:100%;height:auto; filter:drop-shadow(0 12px 26px rgba(0,0,0,.6))}
+.sp-name{font-family:var(--ffa); font-size:clamp(2.9rem,10vw,4.6rem); font-weight:400; line-height:1.1;
+  background:linear-gradient(180deg,#fff,#E8C39E 60%,#C99A5B); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.sp-lat{font-family:Poppins,sans-serif; letter-spacing:.55em; font-size:.8rem; color:#C99A5B; text-transform:uppercase; padding-inline-start:.55em}
+.sp-line{color:rgba(255,240,243,.8); font-size:clamp(.95rem,2.4vw,1.1rem); max-width:26ch; line-height:1.8}
+.sp-cue{display:flex; flex-direction:column; align-items:center; gap:.5rem; color:rgba(255,240,243,.55); font-size:.8rem; margin-block-start:1rem}
+.sp-cue .mouse{width:26px;height:42px;border-radius:14px;border:1.5px solid rgba(201,154,91,.6); position:relative}
+.sp-cue .mouse::after{content:""; position:absolute; inset-inline-start:50%; translate:-50% 0; inset-block-start:8px;
+  width:4px;height:8px;border-radius:99px;background:#C99A5B; animation:wheel 1.8s var(--ease) infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@keyframes pulse{0%,100%{transform:scale(.92);opacity:.6}50%{transform:scale(1.06);opacity:1}}
+.sp-build > *{animation:buildin 1s var(--ease) both}
+.sp-build > *:nth-child(2){animation-delay:.18s}
+.sp-build > *:nth-child(3){animation-delay:.34s}
+.sp-build > *:nth-child(4){animation-delay:.5s}
+@keyframes buildin{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ---------- pillars ---------- */
+.pillars{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,2.4vw,26px)}
+@media(max-width:820px){.pillars{grid-template-columns:1fr}}
+.pillar{padding:clamp(20px,3vw,32px); border-radius:var(--rl)}
+.pillar .ic3{width:56px;height:56px;border-radius:18px; display:grid; place-items:center; margin-bottom:1.1rem;
+  background:linear-gradient(160deg,var(--accent2),var(--accent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.25),0 12px 24px -12px color-mix(in srgb,var(--accent) 70%,transparent)}
+.pillar .ic3 svg{width:28px;height:28px;color:var(--onaccent)}
+.pillar h3{font-size:1.12rem; margin-bottom:.5rem}
+.pillar p{margin:0; color:var(--muted); line-height:1.8; font-size:.95rem}
+
+/* ---------- steps walkthrough ---------- */
+.flow{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(14px,2.2vw,22px)}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.flow{grid-template-columns:1fr}}
+.fstep{padding:clamp(18px,2.4vw,26px); border-radius:var(--r); position:relative; overflow:hidden}
+.fstep .big{font:600 2.2rem/1 Poppins,sans-serif; color:transparent; -webkit-text-stroke:1px color-mix(in srgb,var(--accent) 70%,transparent); margin-bottom:.8rem}
+.fstep h4{margin:0 0 .4rem; font-size:1rem}
+.fstep p{margin:0; color:var(--muted); font-size:.9rem; line-height:1.75}
+
+/* ---------- transition band ---------- */
+.band{position:relative; padding-block:clamp(56px,8vw,110px); text-align:center}
+.band .halo{position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%, rgba(124,58,237,.22), transparent 70%)}
+.band h2{font-size:clamp(1.5rem,3.4vw,2.4rem); max-width:24ch; margin-inline:auto; line-height:1.5}
+.band p{color:var(--muted); max-width:52ch; margin:1rem auto 0; line-height:1.9}
+
+/* ---------- theme comparison ---------- */
+.pair{display:flex; gap:clamp(18px,4vw,50px); justify-content:center; flex-wrap:wrap; perspective:1600px}
+.pair > div{display:flex; flex-direction:column; align-items:center; gap:1rem}
+.pair .tag{font:600 .82rem/1 var(--ff); color:var(--muted); padding:.5rem .9rem; border-radius:999px;
+  background:var(--chip); border:1px solid var(--line)}
+.swatches{display:flex; gap:.4rem; justify-content:center; flex-wrap:wrap; margin-block-start:.4rem}
+.swatches i{width:26px;height:26px;border-radius:8px; display:block;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.35),0 6px 12px -8px #000}
+
+/* ---------- download ---------- */
+.dl{display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(24px,4vw,60px); align-items:center}
+@media(max-width:880px){.dl{grid-template-columns:1fr; text-align:center; justify-items:center}}
+.dlcard{padding:clamp(22px,3vw,36px); border-radius:var(--rl)}
+.dlmeta{display:flex; gap:1.4rem; flex-wrap:wrap; margin-block:1.2rem 1.6rem}
+.dlmeta div{display:flex; flex-direction:column; gap:.2rem}
+.dlmeta b{font:600 1.15rem/1 Poppins,sans-serif}
+.dlmeta span{font-size:.78rem; color:var(--muted)}
+.fine{font-size:.78rem; color:var(--muted); line-height:1.8; margin-block-start:1rem; max-width:44ch}
+
+footer{padding-block:clamp(40px,6vw,70px); border-block-start:1px solid var(--line); color:var(--muted); font-size:.85rem}
+footer .fin{display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center}
+
+/* ---------- hero: the app's next-prayer card, live ---------- */
+.hero-art{position:relative}
+.livecard{
+  position:relative; width:min(340px,100%);
+  padding:1.15rem 1.25rem 1.1rem; z-index:1;
+  animation:float 11s ease-in-out infinite;
+}
+.lc-top{display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  font-size:.66rem; color:var(--muted); position:relative; z-index:1}
+.lc-city{display:inline-flex; align-items:center; gap:.3rem; white-space:nowrap}
+.lc-city .ic{width:12px;height:12px;color:var(--accent);flex:0 0 auto}
+.lc-date{font-family:Poppins,sans-serif; font-size:.6rem; white-space:nowrap; opacity:.85}
+.lc-mid{position:relative; text-align:center; z-index:1; margin-block-start:.75rem}
+.lc-head{display:flex; align-items:center; justify-content:center; gap:.35rem;
+  color:var(--muted); font-size:.7rem; letter-spacing:.04em}
+.lc-moon{width:15px;height:15px;color:var(--accent);flex:0 0 auto}
+.lc-name{display:block; font-family:var(--ffa); font-weight:400; font-size:2rem; line-height:1.45;
+  color:#fff; margin-block-start:.1rem; text-shadow:0 3px 12px rgba(0,0,0,.55)}
+.lc-div{height:10px; margin-block:.1rem .25rem}
+.lc-div svg{width:56%; height:10px; display:block; margin-inline:auto}
+.lc-cd{font-family:Poppins,sans-serif; font-weight:600; font-size:1.85rem; letter-spacing:.02em; line-height:1.2;
+  background:linear-gradient(180deg,#fff,var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.lc-units{display:flex; justify-content:center; gap:1.5rem; font-size:.56rem; color:var(--muted); margin-block-start:.05rem}
+.lc-bar{height:3px; border-radius:99px; background:rgba(0,0,0,.45); margin-block:.6rem 0 0; overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.lc-bar i{display:block; height:100%; width:40%; border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 8px var(--accent)}
+.lc-foot{position:relative; z-index:1; margin-block-start:.7rem; display:flex; justify-content:center}
+.lc-prev{display:inline-flex; align-items:center; gap:.45rem; font-size:.72rem; padding:.4rem .85rem;
+  border-radius:99px; border:1px solid var(--line); background:rgba(0,0,0,.24); color:var(--text)}
+.lc-prev .ic{width:13px;height:13px;color:var(--accent)}
+.livewrap{display:flex; flex-direction:column; align-items:center; gap:.9rem;
+  margin-block:clamp(8px,2vw,18px) clamp(46px,6vw,86px)}
+.lc-cap{margin:0; font-size:.78rem; color:var(--muted); text-align:center}
+@media(max-width:560px){ .livecard{width:min(320px,100%)} }
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.2c-4.05 0-7.3 3.25-7.3 7.3 0 5.3 7.3 12.3 7.3 12.3s7.3-7 7.3-12.3c0-4.05-3.25-7.3-7.3-7.3Zm0 4.05a3.25 3.25 0 1 1 0 6.5 3.25 3.25 0 0 1 0-6.5Z"/></symbol>
+  <symbol id="i-mosque" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8c2.15 2.2 3.25 4 3.25 5.6 0 1.5-1.05 2.75-3.25 3.9-2.2-1.15-3.25-2.4-3.25-3.9 0-1.6 1.1-3.4 3.25-5.6Z"/><path d="M6.9 11.6h10.2c1.05 0 1.9.85 1.9 1.9v6.1H5v-6.1c0-1.05.85-1.9 1.9-1.9Z"/><path d="M3.15 12.5c.6 0 1.1.5 1.1 1.1v5.95H2.05V13.6c0-.6.5-1.1 1.1-1.1Z"/><path d="M20.85 12.5c.6 0 1.1.5 1.1 1.1v5.95h-2.2V13.6c0-.6.5-1.1 1.1-1.1Z"/><rect x="1.4" y="19.6" width="21.2" height="1.8" rx=".9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.4A9.6 9.6 0 1 0 21.6 12 9.6 9.6 0 0 0 12 2.4Zm0 2.15a7.45 7.45 0 1 1 0 14.9 7.45 7.45 0 0 1 0-14.9Z"/><path d="M11.15 6.9h1.7v5.35l3.15 1.85-.85 1.45-4-2.35Z"/></symbol>
+  <symbol id="i-kaaba" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v10l-8 4-8-4V7l8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/><path d="M8.5 8.8h7"/></symbol>
+  <symbol id="i-tasbih" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 6V3M9.5 3h5"/><circle cx="12" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="6.2" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="18.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="18.4" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9.5 4.1a2 2 0 1 1 4 0A1.7 1.7 0 0 0 16.4 5.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.4 11a2 2 0 1 1 0 4Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7-7"/><path d="M5 12.5a9 9 0 0 1 2.5-1.8M19 12.5a9 9 0 0 0-3-2.2M12 18.5v.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V4h16v2M12 4v16M8 20h8"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M6 14l6 6 6-6"/></symbol>
+  <symbol id="i-crescent" viewBox="0 0 24 24" fill="currentColor"><path d="M14.9 1.9a10.2 10.2 0 1 0 7.1 14.2A8.15 8.15 0 0 1 14.9 1.9Z"/><path d="M19.5 5.1l.72 1.88 1.88.72-1.88.72-.72 1.88-.72-1.88-1.88-.72 1.88-.72Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.4L21 11l-6.8 2.6L12 20l-2.2-6.4L3 11l6.8-2.6Z"/></symbol>
+</svg>
+
+<!-- ============ welcome ============ -->
+<div id="splash">
+  <div class="sp-in sp-build">
+    <div class="sp-mark">
+      <span class="halo"></span>
+      <svg viewBox="0 0 240 200" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0F3"/><stop offset=".55" stop-color="#E8C39E"/><stop offset="1" stop-color="#C99A5B"/></linearGradient>
+        </defs>
+        <path d="M150 26a34 34 0 1 0 19 45A27 27 0 0 1 150 26Z" fill="url(#gg)" opacity=".95"/>
+        <circle cx="196" cy="34" r="3.4" fill="#E8C39E"/><circle cx="212" cy="58" r="2.2" fill="#C99A5B" opacity=".8"/>
+        <path d="M28 168v-40c0-13 9-22 20-22s20 9 20 22v40" stroke="url(#gg)" stroke-width="3"/>
+        <path d="M68 168v-56c0-18 12-30 26-30s26 12 26 30v56" stroke="url(#gg)" stroke-width="3"/>
+        <path d="M120 168v-44c0-14 10-24 22-24s22 10 22 24v44" stroke="url(#gg)" stroke-width="3"/>
+        <path d="M14 168h212" stroke="url(#gg)" stroke-width="3"/>
+        <path d="M94 82V64M120 82V64" stroke="#C99A5B" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="sp-name">نور</div>
+    <div class="sp-lat">Noor</div>
+    <p class="sp-line" data-en="Prayer times and adhan for Egypt. Offline, and it never asks for your location.">مواقيت الصلاة والأذان في مصر. شغال أوفلاين، ومش بيطلب موقعك ولا مرة.</p>
+    <div class="sp-cue">
+      <span class="mouse"></span>
+      <span data-en="Scroll down">انزل تحت</span>
+    </div>
+  </div>
+</div>
+
+<header class="bar" id="bar">
+  <div class="wrap bar-in">
+    <div class="brand">
+      <span class="mk"><svg><use href="#i-crescent"/></svg></span>
+      <span data-en="Noor">نور</span>
+    </div>
+    <div class="tg" role="group" aria-label="Language">
+      <button id="langAr" aria-pressed="true">عربي</button>
+      <button id="langEn" aria-pressed="false">EN</button>
+    </div>
+    <div class="tg" role="group" aria-label="Theme">
+      <button class="thm" data-mode="blend" aria-pressed="true" data-en="Both">الاتنين</button>
+      <button class="thm" data-mode="wine" aria-pressed="false" data-en="Wine">نبيتي</button>
+      <button class="thm" data-mode="purple" aria-pressed="false" data-en="Purple">بنفسجي</button>
+    </div>
+    <a class="btn3d" href="https://github.com/blackout-fps-dev/rahma-ci/releases/latest/download/noor-latest.apk"><svg width="16" height="16"><use href="#i-dl"/></svg><span data-en="Download">نزّل التطبيق</span></a>
+  </div>
+</header>
+
+<!-- ============ hero ============ -->
+<section class="hero tone-wine" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-mosque"/></svg><span data-en="Android app · Egypt">تطبيق أندرويد · مصر</span></span>
+      <h1 class="rv" style="--i:1"><span class="word">نور</span><br><span style="font-size:.52em;font-weight:500;color:var(--muted)" data-en="Prayer times and adhan, without the fuss">مواقيت الصلاة والأذان، من غير تعقيد</span></h1>
+      <p class="lead rv" style="--i:2" data-en="It works out the five prayers for your city itself, on the phone, on the Egyptian General Authority method. The adhan rings even when the phone is on silent, and it never asks for your location.">بيحسب الخمس صلوات لمدينتك بنفسه، على الموبايل، بطريقة الهيئة المصرية العامة للمساحة. الأذان بيرنّ حتى لو الموبايل ساكت، ومش بيطلب موقعك ولا مرة.</p>
+      <div class="cta rv" style="--i:3">
+        <a class="btn3d" href="https://github.com/blackout-fps-dev/rahma-ci/releases/latest/download/noor-latest.apk"><svg width="18" height="18"><use href="#i-dl"/></svg><span data-en="Download the app">نزّل التطبيق</span></a>
+        <a class="btn3d ghost" href="#how"><span data-en="How it works">شوف بيشتغل إزاي</span><svg width="16" height="16"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="chips rv" style="--i:4">
+        <span class="chip"><svg><use href="#i-clock"/></svg><span data-en="5 prayers a day">٥ صلوات في اليوم</span></span>
+        <span class="chip"><svg><use href="#i-off"/></svg><span data-en="Works offline">شغال من غير نت</span></span>
+        <span class="chip"><svg><use href="#i-pin"/></svg><span data-en="No location permission">مش بيطلب موقعك</span></span>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="phone" id="heroPhone" style="--pw:268px">
+        <div class="frame">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="screens">
+              <img class="shot hero-shot on" src="img/home-wine.webp" alt="شاشة نور الرئيسية بالثيم النبيتي" width="390" height="844">
+            </div>
+          </div>
+          <div class="gloss"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ how it works ============ -->
+<section class="tone-wine" id="how">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:clamp(28px,5vw,56px)">
+      <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-arrow"/></svg><span data-en="From download to first adhan">من التحميل لأول أذان</span></span>
+      <h2 class="rv" style="--i:1" data-en="Four steps, and you are done">أربع خطوات وخلاص</h2>
+    </div>
+    <div class="flow">
+      <div class="fstep surf rv" style="--i:0"><div class="big" data-en="1">١</div><h4 data-en="Install the app">نزّل التطبيق</h4><p data-en="An APK, 88 MB. No store, no account.">ملف APK بحجم ٢٢١ ميجا. من غير متجر ومن غير حساب.</p></div>
+      <div class="fstep surf rv" style="--i:1"><div class="big" data-en="2">٢</div><h4 data-en="Pick your city">اختار مدينتك</h4><p data-en="From a list inside the app. It never asks for your location.">من قايمة جوه التطبيق. مش بيطلب موقعك ولا مرة.</p></div>
+      <div class="fstep surf rv" style="--i:2"><div class="big" data-en="3">٣</div><h4 data-en="Allow alarms">اسمح بالمنبّه</h4><p data-en="One permission, so the adhan can ring on time.">إذن واحد، عشان الأذان يرنّ في معاده.</p></div>
+      <div class="fstep surf rv" style="--i:3"><div class="big" data-en="4">٤</div><h4 data-en="First adhan">أول أذان</h4><p data-en="It rings even when the phone is on silent.">بيرنّ حتى لو الموبايل على الصامت.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ pillars ============ -->
+<section class="tone-wine" id="what">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:clamp(28px,5vw,56px)">
+      <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-mosque"/></svg><span data-en="What it does">بيعمل ايه</span></span>
+      <h2 class="rv" style="--i:1" data-en="Three things, done properly">تلات حاجات، معمولين صح</h2>
+    </div>
+    <div class="pillars">
+      <div class="pillar surf rv" style="--i:0">
+        <span class="ic3"><svg><use href="#i-clock"/></svg></span>
+        <h3 data-en="Times you can trust">مواقيت مظبوطة</h3>
+        <p data-en="Worked out on the phone itself, on the Egyptian General Authority method, for the city you chose. No internet needed.">بتتحسب على الموبايل نفسه، بطريقة الهيئة المصرية العامة للمساحة، للمدينة اللي انت اختارتها. من غير نت.</p>
+      </div>
+      <div class="pillar surf rv" style="--i:1">
+        <span class="ic3"><svg><use href="#i-bell"/></svg></span>
+        <h3 data-en="An adhan you actually hear">أذان بتسمعه فعلاً</h3>
+        <p data-en="It runs as an alarm, not an ordinary notification, so it rings while the phone is on silent.">بيشتغل كمنبّه مش إشعار عادي، عشان كده بيرنّ والموبايل على الصامت.</p>
+      </div>
+      <div class="pillar surf rv" style="--i:2">
+        <span class="ic3"><svg><use href="#i-shield"/></svg></span>
+        <h3 data-en="Nothing asked, nothing sent">مش بيطلب ومش بيبعت</h3>
+        <p data-en="No location permission, no account, no ads, no tracking. It works with the phone in flight mode.">مفيش صلاحية موقع، مفيش حساب، مفيش إعلانات، مفيش تتبع. بيشتغل والموبايل على وضع الطيران.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ features: wine range ============ -->
+<section class="tone-wine" id="features">
+  <div class="wrap">
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-clock"/></svg><span data-en="Prayer times">مواقيت الصلاة</span></span>
+        <h3 class="rv" style="--i:1" data-en="The five prayers, worked out on your phone">الخمس صلوات، محسوبة على موبايلك</h3>
+        <p class="lead rv" style="--i:2" data-en="Open the app and the next prayer is already there with its countdown running to the second, and the whole day under it.">تفتح التطبيق تلاقي الصلاة الجاية وعدادها شغال بالثانية، واليوم كله تحت منها.</p>
+        <ol class="steps rv" style="--i:3">
+          <li><span class="n">١</span><span data-en="The next prayer sits at the top with a live countdown.">الصلاة الجاية فوق وعدادها بيعد بالثانية.</span></li>
+          <li><span class="n">٢</span><span data-en="Under it, the whole day: Fajr to Isha, with sunrise.">تحتها اليوم كله: من الفجر للعشاء، ومعاهم الشروق.</span></li>
+          <li><span class="n">٣</span><span data-en="Tap any prayer and its own screen opens with the details.">دوس على أي صلاة وتفتح شاشتها بتفاصيلها.</span></li>
+        </ol>
+      </div>
+      <div class="feat-art"><div class="panel3d float"><img src="img/home-card.webp" alt="شاشة نور الرئيسية بالكارت الكبير وعداد الصلاة الجاية" width="760" height="753" loading="lazy" decoding="async"></div></div>
+    </div>
+
+    <div class="livewrap rv">
+      <div class="livecard surf" id="livecard">
+        <div class="lc-top">
+          <span class="lc-city"><svg class="ic"><use href="#i-pin"/></svg><span data-en="Alexandria, Egypt">الإسكندرية، مصر</span></span>
+          <span class="lc-date" id="lcDate"></span>
+        </div>
+        <div class="lc-mid">
+          <div class="lc-head"><svg class="lc-moon" aria-hidden="true"><use href="#i-crescent"/></svg><span class="lc-label" data-en="Next prayer">الصلاة القادمة</span></div>
+          <b class="lc-name" id="lcName">صلاة المغرب</b>
+          <div class="lc-div" aria-hidden="true"><svg viewBox="0 0 140 10" preserveAspectRatio="none"><path d="M2 5h58M80 5h58" stroke="#C99A5B" stroke-opacity=".55"/><path d="M70 1.6 73.6 5 70 8.4 66.4 5Z" fill="#C99A5B"/></svg></div>
+          <div class="lc-cd" id="lcCd">٠٠:٥٧:٠٨</div>
+          <div class="lc-units"><span data-en="hrs">ساعة</span><span data-en="min">دقيقة</span><span data-en="sec">ثانية</span></div>
+          <div class="lc-bar"><i id="lcBar"></i></div>
+        </div>
+        <div class="lc-foot">
+          <span class="lc-prev"><svg class="ic"><use href="#i-clock"/></svg><span id="lcPrev">العصر ٠٢:٤٣ م</span></span>
+        </div>
+      </div>
+      <p class="lc-cap"><span data-en="Worked out live, Alexandria time">بيتحسب دلوقتي، بتوقيت الإسكندرية</span></p>
+    </div>
+
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-pin"/></svg><span data-en="Your city">مدينتك</span></span>
+        <h3 class="rv" style="--i:1" data-en="You pick the city, not your location">انت اللي بتختار المدينة، مش موقعك</h3>
+        <p class="lead rv" style="--i:2" data-en="The app never asks for your location. You choose your city from a list, and it works out the times from that city's coordinates.">التطبيق مش بيطلب موقعك ولا مرة. انت بتختار مدينتك من قايمة، وهو بيحسب المواقيت على إحداثيات المدينة دي.</p>
+        <ol class="steps rv" style="--i:3">
+          <li><span class="n">١</span><span data-en="Tap the city name at the top of the home screen.">دوس على اسم المدينة في أول الشاشة.</span></li>
+          <li><span class="n">٢</span><span data-en="Pick your city from the list.">اختار مدينتك من القايمة.</span></li>
+          <li><span class="n">٣</span><span data-en="It stays saved every time you open the app.">بيفضل محفوظ كل مرة تفتح التطبيق.</span></li>
+        </ol>
+      </div>
+      <div class="feat-art"><div class="panel3d float d1"><img src="img/city-header.webp" alt="اسم المدينة في أعلى شاشة نور" width="780" height="340" loading="lazy" decoding="async"></div></div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-mosque"/></svg><span data-en="The Quran">المصحف</span></span>
+        <h3 class="rv" style="--i:1" data-en="The Quran inside the app">المصحف جوه التطبيق</h3>
+        <p class="lead rv" style="--i:2" data-en="A real mushaf with pages you turn, not a list of surahs. Paper white in daylight, pure black at night, and a bookmark that takes you back to the page you stopped on.">مصحف بصفحات بتتقلب، مش قايمة سور. ورق أبيض في النور، وأسود خالص بالليل، وعلامة بترجعك للصفحة اللي وقفت عندها.</p>
+        <ol class="steps rv" style="--i:3">
+          <li><span class="n">١</span><span data-en="Open the Quran from the menu.">افتح المصحف من القايمة.</span></li>
+          <li><span class="n">٢</span><span data-en="Turn the pages with your finger, or jump to a surah from the index.">اقلب الصفحة بصباعك، أو اقفز لسورة من الفهرس.</span></li>
+          <li><span class="n">٣</span><span data-en="Switch between paper and night, and the bookmark holds your place.">بدّل بين الورقي والليلي، والعلامة بتمسك مكانك.</span></li>
+        </ol>
+      </div>
+      <div class="feat-art">
+        <div class="two-phones">
+          <div class="phone float" style="--pw:236px">
+            <div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/quran-index.webp" alt="فهرس سور المصحف" width="390" height="844" loading="lazy" decoding="async"></div></div><div class="gloss"></div>
+          </div>
+          <div class="phone float d1" style="--pw:236px">
+            <div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/quran-mulk.webp" alt="قراءة سورة الملك في المصحف" width="390" height="844" loading="lazy" decoding="async"></div></div><div class="gloss"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-spark"/></svg><span data-en="Tafsir">التفسير</span></span>
+        <h3 class="rv" style="--i:1" data-en="Tap an ayah and its tafsir opens">دوس على الآية يفتح تفسيرها</h3>
+        <p class="lead rv" style="--i:2" data-en="Three tafsirs inside the app: Al-Muyassar, Ibn Kathir and As-Saadi. While you read, tap the ayah you want explained and pick one, with a word-meanings section alongside it. All offline.">تلات تفاسير جوه التطبيق: التفسير الميسر، وابن كثير، والسعدي. وانت بتقرا، دوس على الآية اللي عايز تفسيرها واختار من التلاتة، ومعاها قسم معاني الكلمات. كله من غير نت.</p>
+        <ol class="steps rv" style="--i:3">
+          <li><span class="n">١</span><span data-en="Read in the mushaf.">اقرا في المصحف.</span></li>
+          <li><span class="n">٢</span><span data-en="Tap the ayah you want explained.">دوس على الآية اللي عايز تفسيرها.</span></li>
+          <li><span class="n">٣</span><span data-en="Pick one of the three, and the word meanings are there too.">اختار من التلات تفاسير، ومعاني الكلمات معاها.</span></li>
+        </ol>
+      </div>
+      <div class="feat-art">
+        <div class="phone float d2" style="--pw:296px"><div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/tafsir.webp" alt="شاشة التفسير في نور: التفسير الميسر لسورة الفاتحة، ومعاه تبويب ابن كثير والسعدي وقسم معاني الكلمات" width="390" height="844" loading="lazy" decoding="async"></div></div><div class="gloss"></div></div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-bell"/></svg><span data-en="Adhan settings">إعدادات الأذان</span></span>
+        <h3 class="rv" style="--i:1" data-en="You decide how it calls you">انت اللي بتحدد بيناديك إزاي</h3>
+        <p class="lead rv" style="--i:2" data-en="One screen with the adhan switches, the volume and the repeat. The app shows what the phone actually answered, not what it hoped for.">شاشة واحدة فيها مفاتيح الأذان والصوت والتكرار. والتطبيق بيوريك رد الموبايل الحقيقي، مش اللي نفسه فيه.</p>
+        <ol class="steps rv" style="--i:3">
+          <li><span class="n">١</span><span data-en="Open adhan settings from the bell at the top.">افتح إعدادات الأذان من الجرس اللي فوق.</span></li>
+          <li><span class="n">٢</span><span data-en="Switch the adhan and the vibration on or off.">شغّل أو اقفل الأذان والاهتزاز.</span></li>
+          <li><span class="n">٣</span><span data-en="Allow alarms and exact timing so it never arrives late.">اسمح بالمنبّه والإنذار الدقيق عشان ميجيش متأخر.</span></li>
+        </ol>
+      </div>
+      <div class="feat-art">
+        <div class="phone float d2" style="--pw:296px">
+          <div class="frame"><div class="notch"></div><div class="screen"><div class="screens">
+            <div class="scr on">
+              <div class="sbar"><span>٩:٤١</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="phead"><div class="who" data-en="Adhan">الأذان</div></div>
+              <div style="margin-block-end:.7em">
+                <div class="arow"><span data-en="Adhan sound">صوت الأذان</span><span class="sw"></span></div>
+                <div class="arow"><span data-en="Vibration">الاهتزاز</span><span class="sw"></span></div>
+                <div class="arow"><span data-en="Repeat after adhan">تكرار بعد الأذان</span><span class="sw off"></span></div>
+                <div class="arow"><span data-en="Volume">الصوت</span><span style="margin-inline-start:auto;width:5em;height:.35em;border-radius:99px;background:rgba(0,0,0,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)"><i style="display:block;height:100%;width:70%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))"></i></span></div>
+              </div>
+              <div class="mz on"><svg width="14" height="14" style="color:var(--accent2)"><use href="#i-spark"/></svg><span data-en="Abdul Basit">عبد الباسط عبد الصمد</span><span class="ck">✓</span></div>
+              <div class="mz"><svg width="14" height="14" style="color:var(--accent2)"><use href="#i-spark"/></svg><span data-en="Al-Minshawi">المنشاوي</span></div>
+              <div class="mz"><svg width="14" height="14" style="color:var(--accent2)"><use href="#i-spark"/></svg><span data-en="Al-Husary">الحصري</span></div>
+              <div class="mz"><svg width="14" height="14" style="color:var(--accent2)"><use href="#i-spark"/></svg><span data-en="Rifaat">رفعت</span></div>
+              <div style="flex:1"></div>
+              <p style="font-size:.7em;line-height:1.8;color:var(--muted);margin-block-start:1.1em">
+                <span data-en="The app shows what the phone actually allowed, not what it hoped for.">التطبيق بيوريك رد الموبايل الحقيقي، مش اللي نفسه فيه.</span>
+              </p>
+            </div>
+          </div></div></div><div class="gloss"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-kaaba"/></svg><span data-en="Qibla">القبلة</span></span>
+        <h3 class="rv" style="--i:1" data-en="A compass that turns with you">بوصلة بتلف معاك</h3>
+        <p class="lead rv" style="--i:2" data-en="The needle points to the Kaaba and keeps up as you turn the phone, and there is a navigation mode for when you are walking somewhere new.">الإبرة بتشاور على الكعبة وبتتحرك وانت بتلف بالموبايل، وفيها وضع تنقل لوقت ما تكون ماشي في حتة جديدة.</p>
+      </div>
+      <div class="feat-art">
+        <div class="phone float" style="--pw:296px"><div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/qibla.webp" alt="شاشة القبلة" width="390" height="844" loading="lazy"></div></div><div class="gloss"></div></div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-tasbih"/></svg><span data-en="Azkar and counter">الأذكار والعدّاد</span></span>
+        <h3 class="rv" style="--i:1" data-en="Azkar with a counter that keeps the number">أذكار وعدّاد بيمسك الرقم</h3>
+        <p class="lead rv" style="--i:2" data-en="The dhikr on screen, and one tap anywhere to count. The number stays where you left it.">الذكر على الشاشة، ودوسة في أي حتة تعدّ. والرقم بيفضل زي ما سيبته.</p>
+      </div>
+      <div class="feat-art"><div class="phone float d1" style="--pw:296px"><div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/adhkar.webp" alt="شاشة الأذكار والعدّاد" width="390" height="844" loading="lazy"></div></div><div class="gloss"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ transition band ============ -->
+<section class="band tone-mid">
+  <span class="halo"></span>
+  <div class="wrap">
+    <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-bell"/></svg><span data-en="The part that matters">الحتة اللي بتفرق</span></span>
+    <h2 class="rv" style="--i:1" data-en="The phone goes on silent. The adhan still rings.">الموبايل بيتحط على الصامت. والأذان بيرنّ برضه.</h2>
+    <p class="rv" style="--i:2" data-en="An ordinary notification is silent on a silent phone. Noor rings as an alarm instead, so the adhan reaches you at work, in a meeting, or with the phone face down.">الإشعار العادي بيسكت لما الموبايل يسكت. نور بيشتغل كمنبّه، عشان الأذان يوصلك وانت في الشغل أو في اجتماع أو الموبايل مقلوب.</p>
+  </div>
+</section>
+
+<!-- ============ features: violet range ============ -->
+<section class="tone-violet">
+  <div class="wrap">
+    <div class="feat">
+      <div>
+        <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-text"/></svg><span data-en="Bigger text">نص أكبر</span></span>
+        <h3 class="rv" style="--i:1" data-en="A+ for whoever needs it bigger">زر A+ للي محتاج يكبر</h3>
+        <p class="lead rv" style="--i:2" data-en="One tap on A+ makes the text across the app bigger, so it reads without glasses held up to the screen.">دوسة واحدة على A+ بتكبّر النص في التطبيق كله، عشان يتقرا من غير ما تقرّب الموبايل من عينك.</p>
+      </div>
+      <div class="feat-art">
+        <div class="typecard surf float d2">
+          <div class="trow small"><span class="tlabel" data-en="Normal">عادي</span><span class="tsample">مواقيت الصلاة</span></div>
+          <div class="tdivider"></div>
+          <div class="trow big"><span class="tlabel">A+</span><span class="tsample">مواقيت الصلاة</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ themes ============ -->
+<section class="tone-violet">
+  <div class="wrap" style="text-align:center">
+    <span class="eyebrow rv"><svg width="14" height="14"><use href="#i-spark"/></svg><span data-en="Two themes">الثيمين</span></span>
+    <h2 class="rv" style="--i:1" data-en="Wine and purple, your pick">نبيتي وبنفسجي، وانت تختار</h2>
+    <p class="lead rv" style="--i:2;margin-inline:auto" data-en="The same app in two palettes. You switch from settings and it stays as you left it.">نفس التطبيق بلونين. تبدّل من الإعدادات ويفضل زي ما سيبته.</p>
+    <div class="pair" style="margin-block-start:clamp(28px,5vw,60px)">
+      <div class="tone-wine">
+        <div class="phone float" style="--pw:250px"><div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/home-wine.webp" alt="الرئيسية بالثيم النبيتي" width="390" height="844" loading="lazy"></div></div><div class="gloss"></div></div>
+        <span class="tag" data-en="Wine pink">النبيتي الوردي</span>
+        <div class="swatches">
+          <i style="background:#2B0505"></i><i style="background:#4A0E0E"></i><i style="background:#6B0F2A"></i>
+          <i style="background:#C99A5B"></i><i style="background:#E8C39E"></i><i style="background:#FFF0F3"></i>
+        </div>
+      </div>
+      <div class="tone-violet">
+        <div class="phone float d1" style="--pw:250px"><div class="frame"><div class="notch"></div><div class="screen"><img class="shot" src="img/home-purple.webp" alt="الرئيسية بالثيم البنفسجي" width="390" height="844" loading="lazy"></div></div><div class="gloss"></div></div>
+        <span class="tag" data-en="Purple">البنفسجي</span>
+        <div class="swatches">
+          <i style="background:#0B0218"></i><i style="background:#1A0B2E"></i><i style="background:#2D1B4E"></i>
+          <i style="background:#7C3AED"></i><i style="background:#A78BFA"></i><i style="background:#E9D5FF"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ closing / download ============ -->
+<section class="tone-violet" id="download" style="text-align:center">
+  <div class="wrap" style="display:flex;flex-direction:column;align-items:center">
+    <div class="rv" style="width:96px;height:96px;border-radius:28px;display:grid;place-items:center;margin-bottom:1.4rem;
+      background:linear-gradient(160deg,var(--accent2),var(--accent));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.25),0 20px 40px -18px #000">
+      <svg width="52" height="52" style="color:var(--onaccent)"><use href="#i-crescent"/></svg>
+    </div>
+    <h2 class="rv" style="--i:1" data-en="Noor, on your phone">نور، على موبايلك</h2>
+    <p class="lead rv" style="--i:2;margin-inline:auto" data-en="Prayer times for your city, an adhan that rings on silent, and nothing asked of you in return.">مواقيت مدينتك، وأذان بيرنّ والموبايل ساكت، ومن غير ما يطلب منك حاجة.</p>
+    <div class="rv" style="--i:3;margin-block-start:2rem;display:flex;flex-direction:column;align-items:center;gap:.9rem">
+      <a class="btn3d" href="https://github.com/blackout-fps-dev/rahma-ci/releases/latest/download/noor-latest.apk">
+        <svg width="18" height="18"><use href="#i-dl"/></svg><span data-en="Download the app">نزّل التطبيق</span>
+      </a>
+      <span class="fine" style="text-align:center" data-en="A direct APK, 88 MB, no store.">ملف APK مباشر، ٢٢١ ميجا، من غير متجر.</span>
+    </div>
+    <div class="dlmeta rv" style="--i:4;justify-content:center">
+      <div><b data-en="88 MB">٢٢١ ميجا</b><span data-en="Size">الحجم</span></div>
+      <div><b data-en="Android">أندرويد</b><span data-en="APK">ملف APK</span></div>
+      <div><b data-en="Offline">أوفلاين</b><span data-en="No internet needed">من غير نت</span></div>
+      <div><b data-en="Free">مجاني</b><span data-en="No ads, no account">من غير إعلانات ولا حساب</span></div>
+    </div>
+    <p class="fine rv" style="--i:5;text-align:center;margin-inline:auto;max-width:52ch" data-en="It is that size because the whole Quran, three tafsirs and the surah audio are inside it. That is what makes it work with no internet at all.">الحجم ده عشان جواه المصحف كله، وتلات تفاسير، وصوت السور. عشان كده بيشتغل من غير نت خالص.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap fin">
+    <div style="display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--text)">
+      <span class="mk" style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent2),var(--accent))"><svg width="16" height="16" style="color:var(--onaccent)"><use href="#i-crescent"/></svg></span>
+      نور
+    </div>
+    <div data-en="Made for Egypt · no account, no ads, no tracking">معمول لمصر · من غير حساب ولا إعلانات ولا تتبع</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var q=function(s,c){return (c||document).querySelector(s)};
+  var qa=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isStatic = /(\?|&)static=1/.test(location.search);
+
+  /* ---- clone reusable screens ---- */
+  var tpl = {};
+  qa('[data-scr]').forEach(function(n){ tpl[n.getAttribute('data-scr')] = n; });
+  qa('[data-clone]').forEach(function(shell){
+    var name = shell.getAttribute('data-clone'); var src = tpl[name]; if(!src) return;
+    var frame = document.createElement('div'); frame.className='frame';
+    var notch = document.createElement('div'); notch.className='notch';
+    var screen = document.createElement('div'); screen.className='screen';
+    var holder = document.createElement('div'); holder.className='screens';
+    var c = src.cloneNode(true);
+    c.classList.add('on'); c.removeAttribute('data-scr');
+    c.querySelectorAll('[id]').forEach(function(n){ n.removeAttribute('id'); });
+    holder.appendChild(c); screen.appendChild(holder); frame.appendChild(notch); frame.appendChild(screen);
+    shell.appendChild(frame);
+    var g = document.createElement('div'); g.className='gloss'; shell.appendChild(g);
+  });
+
+  /* ---- splash ---- */
+  var splash = q('#splash'), bar = q('#bar');
+  function leaveSplash(){ if(!splash) return; splash.classList.add('gone'); if(bar) bar.classList.add('on'); setTimeout(function(){ if(splash) splash.style.display='none'; }, 1200); }
+  if(isStatic){ leaveSplash(); }
+  else{
+    window.addEventListener('scroll', function(){ if(scrollY>40) leaveSplash(); }, {passive:true});
+    splash && splash.addEventListener('click', leaveSplash);
+    setTimeout(leaveSplash, 9000);
+    window.addEventListener('scroll', function(){ if(scrollY>200 && bar) bar.classList.add('on'); }, {passive:true});
+  }
+
+  /* ---- reveal ---- */
+  var rvs = qa('.rv');
+  if(reduce || isStatic){ rvs.forEach(function(n){ n.classList.add('in'); }); }
+  else{
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
+    rvs.forEach(function(n){ io.observe(n); });
+  }
+
+  /* ---- palette blend + parallax ---- */
+  var phones = qa('.phone');
+  var mode = 'blend';
+  var ticking=false;
+  function frame(){
+    ticking=false;
+    var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    var p = Math.min(1, Math.max(0, scrollY / max));
+    if(!reduce){
+      phones.forEach(function(ph){
+        var r = ph.getBoundingClientRect();
+        var c = (r.top + r.height/2 - innerHeight/2) / innerHeight;
+        var ry = Math.max(-14, Math.min(14, c * 16));
+        var rx = Math.max(-6, Math.min(6, c * -7));
+        ph.style.transform = 'rotateY('+ry.toFixed(2)+'deg) rotateX('+rx.toFixed(2)+'deg) translateZ(0)';
+      });
+    }
+  }
+  function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  frame();
+
+  /* ---- theme switch ---- */
+  var bodies = [document.documentElement];
+  qa('.thm').forEach(function(b){
+    b.addEventListener('click', function(){
+      mode = b.getAttribute('data-mode');
+      document.documentElement.setAttribute('data-mode', mode);
+      qa('.thm').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+      if(mode==='wine'){ q('meta[name=theme-color]').setAttribute('content','#2B0505'); }
+      if(mode==='purple'){ q('meta[name=theme-color]').setAttribute('content','#0B0218'); }
+      frame();
+    });
+  });
+
+  /* ---- language ---- */
+  var lang='ar';
+  qa('[data-en]').forEach(function(n){ n.setAttribute('data-ar', n.textContent); });
+  function setLang(l){
+    lang=l;
+    document.documentElement.lang = l==='en' ? 'en' : 'ar';
+    document.documentElement.dir = l==='en' ? 'ltr' : 'rtl';
+    qa('[data-en]').forEach(function(n){
+      var v = l==='en' ? n.getAttribute('data-en') : n.getAttribute('data-ar');
+      if(v!=null) n.textContent = v;
+    });
+    if(window.__lc) window.__lc();
+    q('#langAr').setAttribute('aria-pressed', String(l==='ar'));
+    q('#langEn').setAttribute('aria-pressed', String(l==='en'));
+  }
+  q('#langAr').addEventListener('click', function(){ setLang('ar'); });
+  q('#langEn').addEventListener('click', function(){ setLang('en'); });
+
+  /* ---- countdown ---- */
+  var cd = q('#cd1');
+  if(cd && !reduce){
+    var t = 1*3600 + 24*60 + 36;
+    var digits = '٠١٢٣٤٥٦٧٨٩';
+    function fmt(n){ return String(n).padStart(2,'0').split('').map(function(d){ return digits[+d]; }).join(''); }
+    setInterval(function(){ t = t>0 ? t-1 : 6*3600; cd.textContent = fmt(Math.floor(t/3600))+':'+fmt(Math.floor(t%3600/60))+':'+fmt(t%60); }, 1000);
+  }
+
+  /* ---- hero: cycle the real home screen between the two themes ---- */
+  var shots = qa('.hero-shot');
+  if(shots.length > 1 && !reduce){
+    var si = 0;
+    setInterval(function(){
+      shots[si].classList.remove('on');
+      si = (si + 1) % shots.length;
+      shots[si].classList.add('on');
+    }, 5200);
+  }
+
+
+  /* ---- hero: the next prayer, worked out the way the app does it ---- */
+  var lcName=q('#lcName'), lcCd=q('#lcCd'), lcBar=q('#lcBar'), lcPrev=q('#lcPrev'), lcDate=q('#lcDate');
+  var ALEX={lat:31.2001, lon:29.9187}, RAD=Math.PI/180;
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function num(n,w){ var s=String(n); if(w) s=('0'+s).slice(-w);
+    return lang==='en'? s : s.split('').map(function(d){return AR[+d]}).join(''); }
+  function jdn(y,m,d){ if(m<=2){y-=1;m+=12;} var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+    return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5; }
+  function sunPos(jd){
+    var T=(jd-2451545)/36525;
+    var L0=(280.46646+T*(36000.76983+T*0.0003032))%360;
+    var M=357.52911+T*(35999.05029-0.0001537*T);
+    var e=0.016708634-T*(0.000042037+0.0000001267*T);
+    var C=Math.sin(M*RAD)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M*RAD)*(0.019993-0.000101*T)+Math.sin(3*M*RAD)*0.000289;
+    var lam=(L0+C)-0.00569-0.00478*Math.sin((125.04-1934.136*T)*RAD);
+    var eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos((125.04-1934.136*T)*RAD);
+    var dec=Math.asin(Math.sin(eps*RAD)*Math.sin(lam*RAD))/RAD;
+    var y=Math.pow(Math.tan(eps*RAD/2),2);
+    var eqt=4*(y*Math.sin(2*L0*RAD)-2*e*Math.sin(M*RAD)+4*e*y*Math.sin(M*RAD)*Math.cos(2*L0*RAD)-0.5*y*y*Math.sin(4*L0*RAD)-1.25*e*e*Math.sin(2*M*RAD))/RAD;
+    return {dec:dec, eqt:eqt};
+  }
+  /* Egyptian General Authority of Survey: Fajr 19.5, Isha 17.5 */
+  function prayerTimes(y,m,d,off){
+    var s=sunPos(jdn(y,m,d)-ALEX.lon/360), dec=s.dec*RAD, la=ALEX.lat*RAD;
+    var noon=12+off-ALEX.lon/15-s.eqt/60;
+    function ha(alt){ var c=(-Math.sin(alt*RAD)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec));
+      c=Math.max(-1,Math.min(1,c)); return Math.acos(c)/RAD/15; }
+    var asrAlt=Math.atan(1/(1+Math.tan(Math.abs(la-dec))))/RAD;
+    var cA=(Math.sin(asrAlt*RAD)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec));
+    cA=Math.max(-1,Math.min(1,cA));
+    return [['الفجر','Fajr',noon-ha(19.5)],['الظهر','Dhuhr',noon],['العصر','Asr',noon+Math.acos(cA)/RAD/15],
+            ['المغرب','Maghrib',noon+ha(0.833)],['العشاء','Isha',noon+ha(17.5)]];
+  }
+  function cairoNow(){
+    var p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date());
+    var o={}; p.forEach(function(x){o[x.type]=x.value;});
+    return {y:+o.year,m:+o.month,d:+o.day,H:(+o.hour)%24,M:+o.minute,S:+o.second};
+  }
+  function hhmm(t){ var mm=Math.round(t*60), h=Math.floor(mm/60)%24, mi=mm%60;
+    var ar=h<12?'ص':'م', en=h<12?'AM':'PM', h12=h%12; if(h12===0) h12=12;
+    return {h:h12, m:mi, ap:lang==='en'?en:ar}; }
+  var cachedDay=null, table=null;
+  function renderLive(){
+    if(!lcName) return;
+    var n=cairoNow();
+    var off=Math.round((Date.UTC(n.y,n.m-1,n.d,n.H,n.M,n.S)-Date.now())/900000)*0.25;
+    var key=n.y+'-'+n.m+'-'+n.d;
+    if(key!==cachedDay){ cachedDay=key; table=prayerTimes(n.y,n.m,n.d,off); }
+    var nowMin=n.H*60+n.M+n.S/60;
+    var list=table.map(function(p){ return {ar:p[0], en:p[1], t:p[2]*60}; });
+    var next=null, prev=null;
+    for(var i=0;i<list.length;i++){ if(list[i].t>nowMin) { next=list[i]; break; } }
+    if(!next){ next={ar:list[0].ar, en:list[0].en, t:list[0].t+1440}; }
+    for(var j=list.length-1;j>=0;j--){ if(list[j].t<=nowMin){ prev=list[j]; break; } }
+    if(!prev){ prev={ar:list[4].ar, en:list[4].en, t:list[4].t-1440}; }
+    var left=Math.max(0,next.t-nowMin)*60;
+    var hh=Math.floor(left/3600), mm=Math.floor(left%3600/60), ss=Math.floor(left%60);
+    lcName.textContent=(lang==='en'?' ':'صلاة ')+(lang==='en'?next.en:next.ar);
+    lcCd.textContent=num(hh,2)+':'+num(mm,2)+':'+num(ss,2);
+    var p=hhmm(prev.t/60);
+    lcPrev.textContent=(lang==='en'?prev.en:prev.ar)+' '+num(p.h)+':'+num(p.m,2)+' '+p.ap;
+    var span=next.t-prev.t, done=nowMin-prev.t;
+    lcBar.style.width=Math.max(2,Math.min(100,(done/span)*100)).toFixed(1)+'%';
+    if(lcDate){
+      var loc=lang==='en'?'en-GB':'ar-EG';
+      var g=new Intl.DateTimeFormat(loc,{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+      lcDate.textContent=g;
+    }
+  }
+  if(lcName){
+    renderLive();
+    setInterval(renderLive,1000);
+  }
+
+  /* ---- count-up for motion demo hooks ---- */
+  window.__lc = function(){ try{ renderLive(); }catch(e){} };
+  window.__noor = { setMode:function(m){ mode=m; frame(); }, revealAll:function(){ rvs.forEach(function(n){n.classList.add('in')}); } };
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
