@@ -24,6 +24,21 @@ public static class LookSetup
     public static void CreatePipeline()
     {
         Directory.CreateDirectory(Dir);
+        // If the project already ships a URP asset (template project), reuse it.
+        var existing = FindAsset<UniversalRenderPipelineAsset>("UniversalRenderPipelineAsset", new[] { "Assets" });
+        if (existing != null)
+        {
+            urp = existing;
+            var so0 = new SerializedObject(urp);
+            var list = so0.FindProperty("m_RendererDataList");
+            Debug.Log("LOOKDEV reuse URP asset " + AssetDatabase.GetAssetPath(urp) + " renderers=" + (list != null ? list.arraySize : -1));
+            if (list != null && list.arraySize > 0)
+                renderer = list.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
+            GraphicsSettings.defaultRenderPipeline = urp;
+            QualitySettings.renderPipeline = urp;
+            if (renderer == null) Debug.Log("LOOKDEV no UniversalRendererData on existing asset");
+            return;
+        }
         renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
         AssetDatabase.CreateAsset(renderer, Dir + "/Renderer.asset");
         var ppd = FindAsset<PostProcessData>("PostProcessData", new[] { "Packages/com.unity.render-pipelines.universal" });
@@ -40,7 +55,10 @@ public static class LookSetup
         AssetDatabase.CreateAsset(urp, Dir + "/URP-Look.asset");
         GraphicsSettings.defaultRenderPipeline = urp;
         QualitySettings.renderPipeline = urp;
-        Debug.Log("LOOKDEV pipeline created: " + AssetDatabase.GetAssetPath(urp));
+        var soDbg = new SerializedObject(urp);
+        var dbgList = soDbg.FindProperty("m_RendererDataList");
+        Debug.Log("LOOKDEV pipeline created: " + AssetDatabase.GetAssetPath(urp) + " renderers=" + (dbgList != null ? dbgList.arraySize : -1) + " shaderLit=" + (Shader.Find("Universal Render Pipeline/Lit") != null));
+        Debug.Log("LOOKDEV current pipeline=" + (GraphicsSettings.currentRenderPipeline != null ? GraphicsSettings.currentRenderPipeline.name : "NULL"));
     }
 
     // Adds a renderer feature and returns a SerializedObject on it (null on failure).
