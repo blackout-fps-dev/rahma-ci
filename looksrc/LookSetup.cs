@@ -84,7 +84,6 @@ public static class LookSetup
             var soSh = new SerializedObject(renderer);
             var sh = soSh.FindProperty("shaders");
             Debug.Log("LOOKDEV menu asset " + path + " shaders=" + (sh != null && sh.objectReferenceValue != null ? "ok" : "NULL"));
-            if (sh == null || sh.objectReferenceValue == null) continue;
             GraphicsSettings.defaultRenderPipeline = urp;
             for (int i = 0; i < QualitySettings.count; i++)
             {
