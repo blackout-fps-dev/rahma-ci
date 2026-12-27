@@ -24,66 +24,39 @@ public static class LookSetup
     public static void CreatePipeline()
     {
         Directory.CreateDirectory(Dir);
-        // If the project already ships a URP asset (template project), reuse it.
         var existing = FindAsset<UniversalRenderPipelineAsset>("UniversalRenderPipelineAsset", new[] { "Assets" });
         if (existing != null)
         {
             urp = existing;
             var so0 = new SerializedObject(urp);
             var list = so0.FindProperty("m_RendererDataList");
-            Debug.Log("LOOKDEV reuse URP asset " + AssetDatabase.GetAssetPath(urp) + " renderers=" + (list != null ? list.arraySize : -1));
+            Debug.Log("LOOKDEV reuse URP asset renderers=" + (list != null ? list.arraySize : -1));
             if (list != null && list.arraySize > 0)
                 renderer = list.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
             GraphicsSettings.defaultRenderPipeline = urp;
             QualitySettings.renderPipeline = urp;
-            if (renderer == null) Debug.Log("LOOKDEV no UniversalRendererData on existing asset");
             return;
         }
+
         renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
         AssetDatabase.CreateAsset(renderer, Dir + "/Renderer.asset");
         // The editor's own "Create > URP Asset" fills every null shader slot from the
-        // package; without that the renderer cannot blit and the frame is magenta.
-        UnityEngine.Rendering.ResourceReloader.TryReloadAllNullIn(renderer, "Packages/com.unity.render-pipelines.universal");
+        // package. Without them the renderer cannot blit and every frame is magenta.
+        ResourceReloader.TryReloadAllNullIn(renderer, "Packages/com.unity.render-pipelines.universal");
         var ppd = FindAsset<PostProcessData>("PostProcessData", new[] { "Packages/com.unity.render-pipelines.universal" });
         var soP = new SerializedObject(renderer);
         var pP = soP.FindProperty("postProcessData");
         if (pP != null && ppd != null) { pP.objectReferenceValue = ppd; soP.ApplyModifiedPropertiesWithoutUndo(); }
         var soSh = new SerializedObject(renderer);
         var shProp = soSh.FindProperty("shaders");
-        Debug.Log("LOOKDEV renderer shaders=" + (shProp != null && shProp.objectReferenceValue != null ? "ok" : "NULL") + " postProcessData=" + (ppd ? "ok" : "NULL"));
+        Debug.Log("LOOKDEV renderer shaders=" + (shProp != null && shProp.objectReferenceValue != null ? "ok" : "NULL") + " ppd=" + (ppd ? "ok" : "NULL"));
         urp = UniversalRenderPipelineAsset.Create(renderer);
         urp.name = "URP-Look";
         AssetDatabase.CreateAsset(urp, Dir + "/URP-Look.asset");
         GraphicsSettings.defaultRenderPipeline = urp;
-            QualitySettings.renderPipeline = urp;
-            if (renderer == null) Debug.Log("LOOKDEV no UniversalRendererData on existing asset");
-            return;
-        }
-        // Let URP build its own renderer data: it fills in the shader resources the
-        // final blit needs. A hand-made UniversalRendererData leaves those null and the
-        // frame comes out as the magenta error image.
-        urp = UniversalRenderPipelineAsset.Create();
-        urp.name = "URP-Look";
-        AssetDatabase.CreateAsset(urp, Dir + "/URP-Look.asset");
-        var soR = new SerializedObject(urp);
-        var rl = soR.FindProperty("m_RendererDataList");
-        Debug.Log("LOOKDEV created URP asset, renderers=" + (rl != null ? rl.arraySize : -1));
-        if (rl != null && rl.arraySize > 0)
-        {
-            renderer = rl.GetArrayElementAtIndex(0).objectReferenceValue as UniversalRendererData;
-            if (renderer != null)
-            {
-                var soRd = new SerializedObject(renderer);
-                var sh = soRd.FindProperty("shaders");
-                Debug.Log("LOOKDEV renderer=" + renderer.name + " shaders=" + (sh != null && sh.objectReferenceValue != null ? AssetDatabase.GetAssetPath(sh.objectReferenceValue) : "NULL"));
-            }
-        }
-        GraphicsSettings.defaultRenderPipeline = urp;
         QualitySettings.renderPipeline = urp;
-        var soDbg = new SerializedObject(urp);
-        var dbgList = soDbg.FindProperty("m_RendererDataList");
-        Debug.Log("LOOKDEV pipeline created: " + AssetDatabase.GetAssetPath(urp) + " renderers=" + (dbgList != null ? dbgList.arraySize : -1) + " shaderLit=" + (Shader.Find("Universal Render Pipeline/Lit") != null));
-        Debug.Log("LOOKDEV current pipeline=" + (GraphicsSettings.currentRenderPipeline != null ? GraphicsSettings.currentRenderPipeline.name : "NULL"));
+        AssetDatabase.SaveAssets();
+        Debug.Log("LOOKDEV pipeline created " + AssetDatabase.GetAssetPath(urp) + " lit=" + (Shader.Find("Universal Render Pipeline/Lit") != null));
     }
 
     // Adds a renderer feature and returns a SerializedObject on it (null on failure).
