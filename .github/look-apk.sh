@@ -10,6 +10,8 @@ mkdir -p /ci/proj/Assets/Editor && cp /ci/looksrc/AddUrp.cs /ci/proj/Assets/Edit
 "$UNITY" -batchmode -nographics -quit -projectPath /ci/proj -executeMethod AddUrp.Run -logFile /ci/out/addurp.log; echo "addurp=$?"
 mkdir -p /ci/proj/Assets/Look/Runtime /ci/proj/Assets/Look/Editor
 cp /ci/looksrc/LookAssets.cs /ci/looksrc/LookSwap.cs /ci/looksrc/LookCapture.cs /ci/proj/Assets/Look/Runtime/
-cp /ci/looksrc/LookSetup.cs /ci/looksrc/LookBuildAndroid.cs /ci/proj/Assets/Look/Editor/
+cp /ci/looksrc/LookSetup.cs /ci/looksrc/LookSetupOnly.cs /ci/looksrc/LookBuildAndroid.cs /ci/proj/Assets/Look/Editor/
+"$UNITY" -batchmode -nographics -quit -projectPath /ci/proj -executeMethod LookSetupOnly.Run -logFile /ci/out/setup.log; echo "setup=$?"
+grep -a 'LOOKDEV' /ci/out/setup.log | head -8
 "$UNITY" -batchmode -nographics -quit -projectPath /ci/proj -executeMethod LookBuildAndroid.Run -logFile /ci/out/apk.log; echo "apk=$?"
 grep -a 'LOOKDEV apk' /ci/out/apk.log; ls -l /ci/proj/Build 2>&1

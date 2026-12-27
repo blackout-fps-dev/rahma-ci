@@ -2,7 +2,7 @@ name: look-apk
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,6 +19,18 @@ jobs:
           mkdir -p out
           docker run --rm --user root -v "$PWD:/ci" -w /ci -e UNITY_EMAIL -e UNITY_PASSWORD \
             unityci/editor:ubuntu-6000.3.30f1-android-4 bash -lc 'bash /ci/.github/look-apk.sh' 2>&1 | tail -40
+      - name: publish the apk as a release asset
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(find proj/Build -name '*.apk' | head -1)
+          echo "apk=$APK"
+          if [ -n "$APK" ]; then
+            TAG="look-sandbox-$(date +%Y%m%d-%H%M)"
+            gh release create "$TAG" "$APK" --title "Look sandbox $TAG" --notes "Unity URP before/after sandbox for NIGHTFALL. Tap the top-right button to switch look, FPS is on screen." || true
+            gh release view "$TAG" --json url -q .url || true
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

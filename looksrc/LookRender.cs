@@ -19,7 +19,7 @@ public static class LookRender
         var sh = Shader.Find("Universal Render Pipeline/Lit");
         Debug.Log("LOOKDEV shader lit=" + (sh != null) + " supported=" + (sh != null && sh.isSupported));
         if (sh != null)
-            foreach (var m in UnityEditor.Rendering.ShaderUtil.GetShaderMessages(sh))
+            foreach (var m in UnityEditor.ShaderUtil.GetShaderMessages(sh))
                 Debug.Log("LOOKDEV shader message: " + m.severity + " " + m.message);
         EditorSceneManager.OpenScene("Assets/Look/Look.unity");
         Debug.Log("LOOKDEV entering play mode so URP renders the camera");

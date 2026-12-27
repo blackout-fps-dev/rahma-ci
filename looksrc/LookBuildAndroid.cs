@@ -7,7 +7,12 @@ public static class LookBuildAndroid
 {
     public static void Run()
     {
-        LookSetup.SetupScene();
+        if (System.IO.File.Exists("Assets/Look/Look.unity"))
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Look/Look.unity");
+            Debug.Log("LOOKDEV apk build reuses the saved scene");
+        }
+        else LookSetup.SetupScene();
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.sostawy.looksandbox");
         PlayerSettings.productName = "LookSandbox";
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
