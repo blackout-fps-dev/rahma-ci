@@ -20,14 +20,43 @@ public class LookCapture : MonoBehaviour
     int variantIndex;
     bool ready;
 
+    float fps;
+    static GUIStyle labelStyle;
+
+    void OnGUI()
+    {
+        if (!ready) return;
+        if (labelStyle == null)
+        {
+            labelStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height * 0.035f), fontStyle = FontStyle.Bold };
+            labelStyle.normal.textColor = Color.white;
+        }
+        var w = Screen.width;
+        GUI.color = new Color(0, 0, 0, 0.55f);
+        GUI.DrawTexture(new Rect(0, 0, w, Screen.height * 0.12f), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        string mode = variantIndex == 1 ? "AFTER  (look pass ON)" : "BEFORE (look pass OFF)";
+        GUI.Label(new Rect(w * 0.03f, Screen.height * 0.015f, w * 0.6f, Screen.height * 0.06f), "FPS " + fps.ToString("F0") + "   " + mode, labelStyle);
+        if (GUI.Button(new Rect(w * 0.66f, Screen.height * 0.015f, w * 0.31f, Screen.height * 0.08f), variantIndex == 1 ? "SWITCH TO BEFORE" : "SWITCH TO AFTER"))
+            Toggle();
+    }
+
+    void Toggle()
+    {
+        variantIndex = 1 - variantIndex;
+        Apply(variantIndex == 1);
+        UnityEngine.Debug.Log("LOOKDEV switched to " + (variantIndex == 1 ? "after" : "before"));
+    }
+
     void Update()
     {
+        fps = Mathf.Lerp(fps <= 0 ? 30f : fps, 1f / Mathf.Max(0.0001f, Time.smoothDeltaTime), 0.1f);
         if (!ready) return;
         if (Input.GetMouseButtonDown(0) || Input.touchCount > 0)
         {
-            variantIndex = 1 - variantIndex;
-            Apply(variantIndex == 1);
-            UnityEngine.Debug.Log("LOOKDEV switched to " + (variantIndex == 1 ? "after" : "before") + " fps=" + (1f / Mathf.Max(0.0001f, Time.smoothDeltaTime)).ToString("F1"));
+            var p = Input.touchCount > 0 ? (Vector2)Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+            if (p.y > Screen.height * 0.88f) return; // leave the top bar for the button
+            Toggle();
         }
     }
 
