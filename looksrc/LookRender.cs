@@ -32,7 +32,7 @@ public static class LookRender
             foreach (var s in Object.FindObjectsByType<LookSwap>(FindObjectsSortMode.None))
                 s.GetComponent<Renderer>().sharedMaterial = look ? s.after : s.before;
             foreach (var l in lights) l.enabled = look;
-            if (vol) vol.enabled = look;
+            if (vol) vol.gameObject.SetActive(look);
             data.renderPostProcessing = look;
             RenderSettings.fog = look;
             SetSSAO(look);
