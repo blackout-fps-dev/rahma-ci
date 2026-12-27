@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 public static class AddUrp
 {
-    public static void AddUrp()
+    public static void Run()
     {
         var list = UnityEditor.PackageManager.Client.Add("com.unity.render-pipelines.universal");
         var deadline = System.DateTime.UtcNow.AddMinutes(8);
