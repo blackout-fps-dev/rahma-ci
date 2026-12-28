@@ -122,6 +122,12 @@ jobs:
             adb exec-out screencap -p > out/after_tap.png || true
             adb shell pidof "$PKG" > out/pid_after_tap.txt 2>&1 || true
             adb logcat -d -s "$TAG:V" AndroidRuntime:E > out/probe_after_tap.log 2>&1 || true
+            adb shell dumpsys audio > out/audio_dump.txt 2>&1 || true
+            adb shell dumpsys media.player > out/media_player.txt 2>&1 || true
+            adb shell dumpsys media.audio_flinger > out/audio_flinger.txt 2>&1 || true
+            adb shell settings get system volume_alarm > out/vol_alarm.txt 2>&1 || true
+            adb shell settings get system volume_music > out/vol_music.txt 2>&1 || true
+            adb shell dumpsys media_session > out/media_session.txt 2>&1 || true
             PID2=$(adb shell pidof "$PKG" | tr -d "\r")
             adb shell kill -3 "$PID2" > out/thread_dump_trigger.txt 2>&1 || true
             sleep 3
