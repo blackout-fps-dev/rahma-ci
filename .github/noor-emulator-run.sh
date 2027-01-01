@@ -21,6 +21,11 @@ if [ "$INSTALLED" -eq 0 ]; then
   exit 1
 fi
 
+# 3-button navigation: a swipe from the left edge then opens the Flutter drawer
+# instead of triggering the system back gesture.
+adb shell settings put secure navigation_mode 0 || true
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+
 echo "== launch"
 adb logcat -c
 adb shell am start -W -n "$ACT" 2>&1 | tee out/launch.txt
@@ -36,23 +41,25 @@ adb exec-out screencap -p > out/first_screen.png
 sleep 2
 adb exec-out screencap -p > out/second_screen.png
 
-echo "== ui walk (drawer + new screens)"
-# افتح الدرج بسحب من الحد الشمال
-adb shell input swipe 8 1100 700 1100 300
-sleep 3
-adb exec-out screencap -p > out/ui_01_drawer.png
-if [ -n "${UI_TAPS:-}" ]; then
-  i=2
-  for y in $UI_TAPS; do
-    adb shell input tap 300 "$y"
+# UI_SEQ: comma separated x:y taps, a screenshot is kept after each one.
+if [ -n "${UI_SEQ:-}" ]; then
+  echo "== ui sequence"
+  i=1
+  IFS=',' read -ra TAPS <<< "$UI_SEQ"
+  for t in "${TAPS[@]}"; do
+    x="${t%%:*}"; y="${t##*:}"
+    adb shell input tap "$x" "$y"
     sleep 4
-    adb exec-out screencap -p > "out/ui_0${i}_tap_${y}.png"
+    adb exec-out screencap -p > "out/ui_${i}_tap_${x}_${y}.png"
     i=$((i+1))
-    adb shell input keyevent 4
-    sleep 1
-    adb shell input swipe 8 1100 700 1100 300
-    sleep 2
   done
+fi
+
+# UI_DRAWER=yes: open the drawer and keep a screenshot.
+if [ "${UI_DRAWER:-}" = "yes" ]; then
+  adb shell input swipe 5 800 600 800 350
+  sleep 3
+  adb exec-out screencap -p > out/ui_drawer.png
 fi
 
 adb logcat -d > out/logcat-full.txt
