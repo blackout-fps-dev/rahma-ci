@@ -22,6 +22,14 @@ on:
         description: 'seconds the app is left running before evidence is collected'
         default: '30'
         type: string
+      ui_seq:
+        description: 'optional comma separated x:y taps to drive the ui'
+        default: ''
+        type: string
+      ui_drawer:
+        description: 'optional: open the drawer after the taps (yes)'
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -73,6 +81,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           WAIT_SECONDS: ${{ inputs.wait_seconds }}
+          UI_SEQ: ${{ inputs.ui_seq }}
+          UI_DRAWER: ${{ inputs.ui_drawer }}
         with:
           api-level: ${{ inputs.api_level }}
           target: google_apis
