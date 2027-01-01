@@ -35,6 +35,26 @@ echo "== evidence"
 adb exec-out screencap -p > out/first_screen.png
 sleep 2
 adb exec-out screencap -p > out/second_screen.png
+
+echo "== ui walk (drawer + new screens)"
+# افتح الدرج بسحب من الحد الشمال
+adb shell input swipe 8 1100 700 1100 300
+sleep 3
+adb exec-out screencap -p > out/ui_01_drawer.png
+if [ -n "${UI_TAPS:-}" ]; then
+  i=2
+  for y in $UI_TAPS; do
+    adb shell input tap 300 "$y"
+    sleep 4
+    adb exec-out screencap -p > "out/ui_0${i}_tap_${y}.png"
+    i=$((i+1))
+    adb shell input keyevent 4
+    sleep 1
+    adb shell input swipe 8 1100 700 1100 300
+    sleep 2
+  done
+fi
+
 adb logcat -d > out/logcat-full.txt
 adb logcat -d | grep -iE "fatal|exception|sosta|noor|flutter|AndroidRuntime" | tail -80 > out/logcat-interesting.txt || true
 adb logcat -d -b crash | tail -60 > out/crash.txt || true
