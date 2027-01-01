@@ -48,6 +48,13 @@ if [ -n "${UI_SEQ:-}" ]; then
   i=1
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
+    if [ "$t" = "BACK" ]; then
+      adb shell input keyevent 4
+      sleep 3
+      adb exec-out screencap -p > "out/ui_${i}_back.png"
+      i=$((i+1))
+      continue
+    fi
     tap "${t%%:*}" "${t##*:}" 4
     safe=${t//:/_}
     adb exec-out screencap -p > "out/ui_${i}_tap_${safe}.png"
