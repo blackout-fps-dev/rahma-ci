@@ -30,6 +30,10 @@ on:
         description: 'optional comma separated drawer row y values'
         default: ''
         type: string
+      pre_seq:
+        description: 'optional comma separated PERM / GEO:lat/lon steps run BEFORE the app launches'
+        default: ''
+        type: string
       app_pkg:
         description: 'package name checked after install'
         default: 'com.sosta.noor'
@@ -94,6 +98,7 @@ jobs:
         env:
           WAIT_SECONDS: ${{ inputs.wait_seconds }}
           UI_SEQ: ${{ inputs.ui_seq }}
+          PRE_SEQ: ${{ inputs.pre_seq }}
           UI_ROWS: ${{ inputs.ui_rows }}
           UI_DRAWER: ${{ inputs.ui_drawer }}
           APP_PKG: ${{ inputs.app_pkg }}
