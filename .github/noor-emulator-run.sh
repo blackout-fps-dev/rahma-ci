@@ -62,6 +62,14 @@ if [ -n "${UI_SEQ:-}" ]; then
       i=$((i+1))
       continue
     fi
+    if [ "${t%%:*}" = "PERM" ]; then
+      adb shell pm grant "$APP_PKG" android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
+      adb shell pm grant "$APP_PKG" android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
+      sleep 1
+      adb exec-out screencap -p > "out/ui_${i}_perm.png"
+      i=$((i+1))
+      continue
+    fi
     if [ "${t%%:*}" = "GEO" ]; then
       coords="${t#*:}"
       # geo fix takes longitude first, then latitude
