@@ -2,8 +2,8 @@
 # runs on the emulator runner, cwd = repository root
 set -uo pipefail
 mkdir -p out
-PKG=com.sosta.noor
-ACT=com.sosta.noor/.MainActivity
+PKG=${APP_PKG:-com.sosta.noor}
+ACT=${APP_ACT:-com.sosta.noor/.MainActivity}
 
 echo "== device"; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk; adb shell wm size
 adb shell df -h /data | tail -2
