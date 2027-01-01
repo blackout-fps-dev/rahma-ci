@@ -23,6 +23,24 @@ fi
 adb shell settings put secure navigation_mode 0 || true
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
 
+echo "== pre-launch sequence"
+if [ -n "${PRE_SEQ:-}" ]; then
+  IFS=',' read -ra PRE <<< "$PRE_SEQ"
+  for t in "${PRE[@]}"; do
+    if [ "${t%%:*}" = "PERM" ]; then
+      adb shell pm grant "$APP_PKG" android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
+      adb shell pm grant "$APP_PKG" android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
+      echo "granted location to $APP_PKG" | tee -a out/install.log
+    fi
+    if [ "${t%%:*}" = "GEO" ]; then
+      coords="${t#*:}"; lat="${coords%%/*}"; lon="${coords##*/}"
+      adb emu geo fix "$lon" "$lat" >/dev/null 2>&1 || true
+      echo "geo fix lon=$lon lat=$lat" | tee -a out/install.log
+    fi
+  done
+  sleep 2
+fi
+
 echo "== launch"
 adb logcat -c
 adb shell am start -W -n "$ACT" 2>&1 | tee out/launch.txt
