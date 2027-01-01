@@ -45,6 +45,7 @@ if [ -n "${PRE_SEQ:-}" ]; then
   sleep 2
 fi
 
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 echo "== launch"
 adb logcat -c
 adb shell am start -W -n "$ACT" 2>&1 | tee out/launch.txt
