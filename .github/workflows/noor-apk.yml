@@ -25,6 +25,10 @@ jobs:
           curl -fL --retry 5 -o src.tgz "${{ inputs.src_url }}"
           tar xzf src.tgz && rm src.tgz
           ls
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.5'
