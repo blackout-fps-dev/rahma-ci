@@ -72,8 +72,10 @@ if [ -n "${UI_SEQ:-}" ]; then
     fi
     if [ "${t%%:*}" = "GEO" ]; then
       coords="${t#*:}"
+      lat="${coords%%/*}"
+      lon="${coords##*/}"
       # geo fix takes longitude first, then latitude
-      adb emu geo fix "${coords#*,}" "${coords%%,*}" >/dev/null 2>&1 || true
+      adb emu geo fix "$lon" "$lat" >/dev/null 2>&1 || true
       sleep 2
       adb exec-out screencap -p > "out/ui_${i}_geo.png"
       i=$((i+1))
