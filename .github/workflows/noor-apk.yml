@@ -1,0 +1,44 @@
+name: noor-apk
+# Builds the NOOR Gold Flutter app from a source tarball and keeps the APK.
+on:
+  workflow_dispatch:
+    inputs:
+      src_url:
+        description: 'direct https URL of the project source tarball'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: noor-apk
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the source
+        run: |
+          set -euo pipefail
+          mkdir -p src && cd src
+          curl -fL --retry 5 -o src.tgz "${{ inputs.src_url }}"
+          tar xzf src.tgz && rm src.tgz
+          ls
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+      - name: pub get and build
+        working-directory: src
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter build apk --release --no-tree-shake-icons
+      - name: keep the apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-apk-${{ github.run_number }}
+          path: src/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
