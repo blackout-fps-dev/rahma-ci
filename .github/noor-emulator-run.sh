@@ -5,7 +5,7 @@ mkdir -p out
 PKG=com.sosta.noor
 ACT=com.sosta.noor/.MainActivity
 
-echo "== device"; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk; adb shell getprop ro.product.cpu.abi
+echo "== device"; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk; adb shell wm size
 adb shell df -h /data | tail -2
 
 echo "== install"
@@ -16,13 +16,10 @@ adb shell pm path "$PKG" | tee out/pm-path.txt
 
 if [ "$INSTALLED" -eq 0 ]; then
   echo "VERDICT: INSTALL FAILED - package not present after adb install" | tee out/verdict.txt
-  adb shell dumpsys package installer 2>/dev/null | tail -40 > out/installer.txt || true
   adb exec-out screencap -p > out/first_screen.png || true
   exit 1
 fi
 
-# 3-button navigation: a swipe from the left edge then opens the Flutter drawer
-# instead of triggering the system back gesture.
 adb shell settings put secure navigation_mode 0 || true
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
 
@@ -34,29 +31,47 @@ sleep "${WAIT_SECONDS:-30}"
 PID=$(adb shell pidof "$PKG" | tr -d '\r')
 echo "pid after ${WAIT_SECONDS:-30}s: ${PID:-none}" | tee -a out/launch.txt
 adb shell ps -A | grep -i sosta | tee out/process.txt || true
-adb shell dumpsys activity activities | grep -iE "mResumedActivity|topResumedActivity|sosta" | head -10 | tee out/activity.txt || true
 
 echo "== evidence"
 adb exec-out screencap -p > out/first_screen.png
 sleep 2
 adb exec-out screencap -p > out/second_screen.png
 
-# UI_SEQ: comma separated x:y taps, a screenshot is kept after each one.
+tap() {
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+  adb shell input tap "$1" "$2"
+  sleep "${3:-4}"
+}
+
 if [ -n "${UI_SEQ:-}" ]; then
   echo "== ui sequence"
   i=1
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
-    x="${t%%:*}"; y="${t##*:}"
-    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
-    adb shell input tap "$x" "$y"
-    sleep 4
-    adb exec-out screencap -p > "out/ui_${i}_tap_${x}_${y}.png"
+    tap "${t%%:*}" "${t##*:}" 4
+    adb exec-out screencap -p > "out/ui_${i}_tap_${t}.png"
     i=$((i+1))
   done
 fi
 
-# UI_DRAWER=yes: open the drawer and keep a screenshot.
+# UI_ROWS: comma separated y values of drawer rows; each is opened, captured, closed.
+if [ -n "${UI_ROWS:-}" ]; then
+  echo "== drawer rows"
+  j=1
+  IFS=',' read -ra ROWS <<< "$UI_ROWS"
+  for y in "${ROWS[@]}"; do
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+    adb shell input swipe 5 800 600 800 350
+    sleep 3
+    adb shell input tap 445 "$y"
+    sleep 6
+    adb exec-out screencap -p > "out/row_${j}_${y}.png"
+    adb shell input keyevent 4
+    sleep 2
+    j=$((j+1))
+  done
+fi
+
 if [ "${UI_DRAWER:-}" = "yes" ]; then
   adb shell input swipe 5 800 600 800 350
   sleep 3
