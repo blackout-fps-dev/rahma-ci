@@ -48,6 +48,13 @@ if [ -n "${UI_SEQ:-}" ]; then
   i=1
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
+    if [ "${t%%:*}" = "TYPE" ]; then
+      adb shell input text "${t#*:}"
+      sleep 1
+      adb exec-out screencap -p > "out/ui_${i}_type.png"
+      i=$((i+1))
+      continue
+    fi
     if [ "$t" = "SCROLL" ]; then
       adb shell input swipe 400 1900 400 800 350
       sleep 2
