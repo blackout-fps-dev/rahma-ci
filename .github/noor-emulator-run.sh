@@ -48,6 +48,7 @@ if [ -n "${UI_SEQ:-}" ]; then
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
     x="${t%%:*}"; y="${t##*:}"
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
     adb shell input tap "$x" "$y"
     sleep 4
     adb exec-out screencap -p > "out/ui_${i}_tap_${x}_${y}.png"
