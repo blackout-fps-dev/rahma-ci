@@ -49,7 +49,8 @@ if [ -n "${UI_SEQ:-}" ]; then
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
     tap "${t%%:*}" "${t##*:}" 4
-    adb exec-out screencap -p > "out/ui_${i}_tap_${t}.png"
+    safe=${t//:/_}
+    adb exec-out screencap -p > "out/ui_${i}_tap_${safe}.png"
     i=$((i+1))
   done
 fi
