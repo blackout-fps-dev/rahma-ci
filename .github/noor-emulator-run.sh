@@ -48,6 +48,13 @@ if [ -n "${UI_SEQ:-}" ]; then
   i=1
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
+    if [ "$t" = "SCROLL" ]; then
+      adb shell input swipe 400 1900 400 800 350
+      sleep 2
+      adb exec-out screencap -p > "out/ui_${i}_scroll.png"
+      i=$((i+1))
+      continue
+    fi
     if [ "$t" = "BACK" ]; then
       adb shell input keyevent 4
       sleep 3
