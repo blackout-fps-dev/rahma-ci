@@ -61,6 +61,14 @@ tap() {
   sleep "${3:-4}"
 }
 
+if [ "${RECORD:-no}" = "yes" ]; then
+echo "== recording"
+adb shell rm -f /sdcard/rec.mp4 >/dev/null 2>&1 || true
+adb shell "screenrecord --bit-rate 2500000 --time-limit ${RECORD_SECONDS:-25} /sdcard/rec.mp4" &
+RECPID=$!
+
+fi
+
 if [ -n "${UI_SEQ:-}" ]; then
   echo "== ui sequence"
   i=1
@@ -122,6 +130,16 @@ if [ -n "${UI_SEQ:-}" ]; then
     adb exec-out screencap -p > "out/ui_${i}_tap_${safe}.png"
     i=$((i+1))
   done
+fi
+
+
+if [ "${RECORD:-no}" = "yes" ]; then
+  echo "== stop recording"
+  adb shell pkill -INT screenrecord >/dev/null 2>&1 || true
+  sleep 3
+  wait "$RECPID" 2>/dev/null || true
+  adb pull /sdcard/rec.mp4 out/recording.mp4 2>&1 | tail -1
+  ls -l out/recording.mp4 2>/dev/null || echo "no recording pulled"
 fi
 
 # UI_ROWS: comma separated y values of drawer rows; each is opened, captured, closed.
