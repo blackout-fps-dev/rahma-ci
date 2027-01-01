@@ -32,6 +32,10 @@ if [ -n "${PRE_SEQ:-}" ]; then
       adb shell pm grant "$APP_PKG" android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
       echo "granted location to $APP_PKG" | tee -a out/install.log
     fi
+    if [ "${t%%:*}" = "TZ" ]; then
+      adb shell setprop persist.sys.timezone "${t#*:}" >/dev/null 2>&1 || true
+      echo "timezone set to ${t#*:}" | tee -a out/install.log
+    fi
     if [ "${t%%:*}" = "GEO" ]; then
       coords="${t#*:}"; lat="${coords%%/*}"; lon="${coords##*/}"
       adb emu geo fix "$lon" "$lat" >/dev/null 2>&1 || true
