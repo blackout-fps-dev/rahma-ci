@@ -30,6 +30,14 @@ on:
         description: 'optional comma separated drawer row y values'
         default: ''
         type: string
+      record: 
+        description: 'yes = screen-record the driven ui into out/recording.mp4'
+        default: 'no'
+        type: string
+      record_seconds:
+        description: 'screen recording length in seconds'
+        default: '22'
+        type: string
       pre_seq:
         description: 'optional comma separated PERM / GEO:lat/lon steps run BEFORE the app launches'
         default: ''
@@ -99,6 +107,8 @@ jobs:
           WAIT_SECONDS: ${{ inputs.wait_seconds }}
           UI_SEQ: ${{ inputs.ui_seq }}
           PRE_SEQ: ${{ inputs.pre_seq }}
+          RECORD: ${{ inputs.record }}
+          RECORD_SECONDS: ${{ inputs.record_seconds }}
           UI_ROWS: ${{ inputs.ui_rows }}
           UI_DRAWER: ${{ inputs.ui_drawer }}
           APP_PKG: ${{ inputs.app_pkg }}
