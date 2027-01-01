@@ -70,6 +70,17 @@ if [ -n "${UI_SEQ:-}" ]; then
       i=$((i+1))
       continue
     fi
+    if [ "${t%%:*}" = "SWIPE" ]; then
+      rest="${t#*:}"
+      x1="${rest%%-*}"; rest="${rest#*-}"
+      y1="${rest%%-*}"; rest="${rest#*-}"
+      x2="${rest%%-*}"; y2="${rest##*-}"
+      adb shell input swipe "$x1" "$y1" "$x2" "$y2" 300
+      sleep 2
+      adb exec-out screencap -p > "out/ui_${i}_swipe.png"
+      i=$((i+1))
+      continue
+    fi
     if [ "${t%%:*}" = "GEO" ]; then
       coords="${t#*:}"
       lat="${coords%%/*}"
