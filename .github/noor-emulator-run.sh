@@ -64,9 +64,23 @@ if [ -n "${UI_ROWS:-}" ]; then
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
     adb shell input swipe 5 800 600 800 350
     sleep 3
-    adb shell input tap 445 "$y"
+    RY="${y%%|*}"
+    adb shell input tap 445 "$RY"
     sleep 6
-    adb exec-out screencap -p > "out/row_${j}_${y}.png"
+    adb exec-out screencap -p > "out/row_${j}_${RY}.png"
+    if [ "$y" != "$RY" ]; then
+      FOLLOW="${y#*|}"
+      IFS='+' read -ra EXTRA <<< "$FOLLOW"
+      k=1
+      for e in "${EXTRA[@]}"; do
+        [ -z "$e" ] && continue
+        adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+        adb shell input tap "${e%%:*}" "${e##*:}"
+        sleep 5
+        adb exec-out screencap -p > "out/row_${j}_step_${k}.png"
+        k=$((k+1))
+      done
+    fi
     adb shell input keyevent 4
     sleep 2
     j=$((j+1))
