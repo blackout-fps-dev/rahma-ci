@@ -62,6 +62,15 @@ if [ -n "${UI_SEQ:-}" ]; then
       i=$((i+1))
       continue
     fi
+    if [ "${t%%:*}" = "GEO" ]; then
+      coords="${t#*:}"
+      # geo fix takes longitude first, then latitude
+      adb emu geo fix "${coords#*,}" "${coords%%,*}" >/dev/null 2>&1 || true
+      sleep 2
+      adb exec-out screencap -p > "out/ui_${i}_geo.png"
+      i=$((i+1))
+      continue
+    fi
     if [ "$t" = "BACK" ]; then
       adb shell input keyevent 4
       sleep 3
