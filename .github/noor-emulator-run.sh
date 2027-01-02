@@ -86,6 +86,9 @@ if [ -n "${UI_SEQ:-}" ]; then
     fi
     if [ "${t%%:*}" = "WAIT" ]; then
       sleep "${t#*:}"
+      adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+      adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
+      sleep 1
       adb exec-out screencap -p > "out/ui_${i}_wait.png"
       i=$((i+1))
       continue
