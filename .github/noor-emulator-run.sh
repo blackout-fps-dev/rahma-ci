@@ -2,8 +2,8 @@
 # runs on the emulator runner, cwd = repository root
 set -uo pipefail
 mkdir -p out
-PKG=${APP_PKG:-com.sosta.noor}
-ACT=${APP_ACT:-com.sosta.noor/.MainActivity}
+PKG=${APP_PKG:-com.nilenova.noor}
+ACT=${APP_ACT:-com.nilenova.noor/.MainActivity}
 
 echo "== device"; adb shell getprop ro.build.version.release; adb shell getprop ro.build.version.sdk; adb shell wm size
 adb shell df -h /data | tail -2
@@ -79,6 +79,17 @@ if [ -n "${UI_SEQ:-}" ]; then
   i=1
   IFS=',' read -ra TAPS <<< "$UI_SEQ"
   for t in "${TAPS[@]}"; do
+    if [ "$t" = "SHOT" ]; then
+      adb exec-out screencap -p > "out/ui_${i}_shot.png"
+      i=$((i+1))
+      continue
+    fi
+    if [ "${t%%:*}" = "WAIT" ]; then
+      sleep "${t#*:}"
+      adb exec-out screencap -p > "out/ui_${i}_wait.png"
+      i=$((i+1))
+      continue
+    fi
     if [ "${t%%:*}" = "TYPE" ]; then
       adb shell input text "${t#*:}"
       sleep 1
